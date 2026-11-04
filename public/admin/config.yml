@@ -2,7 +2,7 @@
 # ============================================================================
 # Sveltia CMS 配置 —— 老何的 OPC 站
 # ----------------------------------------------------------------------------
-# 后台读写的对象只有 content/ 里的 11 个文件（site.yml + home.yml + 四个集合），
+# 后台读写的对象只有 content/ 里的文件（site.yml + home.yml + 四个集合），
 # 站点本身是静态导出（output: export），改完文件重新 build 就是新站。
 # 没有数据库，没有运行时。
 #
@@ -25,10 +25,20 @@
 
 backend:
   name: github
-  # TODO(占位)：拿到 GitHub 账号后改成 用户名/仓库名。
-  # 本地工作流不连远端，这个名字可以是假的；上线前必须改成真的。
   repo: hey1983/laohe-opc-site
   branch: main
+
+  # 登录只留「访问令牌」一种方式，故意不用 OAuth。
+  # 理由：Sveltia 的 OAuth 默认指向 api.netlify.com（我们不在 Netlify），
+  # 而 GitHub 官方明确搁置了 PKCE（sveltiacms.app/en/docs/backends/github
+  # 里 PKCE 一节写着 Unimplemented），所以不架 OAuth 服务器这条路现在走不通。
+  #
+  # 令牌登录：登录页点「Sign In with Token」→ 粘一个 GitHub 细粒度令牌。
+  # 令牌只存本机浏览器 localStorage，不进仓库、不进配置、不上服务器。
+  # 换设备/换浏览器要重新粘一次，这是这条路唯一的代价。
+  # 令牌权限只要 Contents: Read and write，范围锁死这一个仓库。
+  # 哪天在 EdgeOne Pages 上写好 OAuth 回调云函数，把这里改成 [oauth] 即可。
+  auth_methods: [token]
 
 # 本地改内容不走 proxy，也不需要 proxy。Sveltia 官方原文：
 #   "For security and performance reasons, we don't support netlify-cms-proxy-server
