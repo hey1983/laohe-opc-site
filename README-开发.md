@@ -60,13 +60,16 @@ mv .next ../cache_bak && mv out ../out_bak
 
 ```
 content/
+  site.yml          站点设置：微信号、二维码、邮箱、域名、浏览器标题
   home.yml          首页八屏 + 页脚的全部文案
   articles/*.md     文章（首页第 5 屏读最新 3 篇）
   works/*.md        作品 / 案例（第 4 屏读前 3 个）
   tools/*.md        工具（第 3 屏）
   courses/*.md      课程（给下一步 /courses 用）
-data/site.ts        微信号、二维码、域名、站点标题（配置，不是文案）
 ```
+
+`content/` 之外没有任何内容真源。以前那个 `data/site.ts` 已经删掉了 ——
+微信号、二维码、域名这些老何一年要改好几次的东西，不该锁在 `.ts` 里。
 
 - **文件名就是网址**：`content/works/jiaju-leida.md` → `/works/jiaju-leida/`。
 - 每个 `.md` 开头夹在两条 `---` 之间的部分是字段（frontmatter），下面才是正文。首页现在只用字段。
@@ -79,10 +82,18 @@ data/site.ts        微信号、二维码、域名、站点标题（配置，不
 | `**AI**` | 红色加粗 | 架构格「谁在干」 |
 | `[一套]` | 外面加两道竖线 | 首屏竖排大字 |
 
-- 两个占位符会被自动替换：`{count}` → 工具实际条数，`{id}` → `data/site.ts` 里的微信号。
+- 两个占位符会被自动替换：`{count}` → 工具实际条数，`{id}` → `content/site.yml` 里的微信号。
 
-**上线前必须替换的四处**（都在 `data/site.ts`，都标了 `TODO(素材)`）：
-微信号、邮箱、二维码图、备案域名。二维码图放 `public/wechat/qr.png`，然后把路径填进 `qrSrc`。
+**上线前必须替换的四处**（都在 `content/site.yml`，都标了 `TODO(素材)`）：
+微信号、邮箱、二维码图、备案域名。二维码图不用手动放，后台传图会自动进 `public/uploads`。
+
+### 也可以开后台改
+
+`npm run dev` 之后用 Chrome / Edge 打开 `http://localhost:3000/admin/index.html`，
+点「使用本地仓库」选 `D:\老何的OPC建站\site` 这个文件夹（要 `.git` 在这一层），
+改完保存直接写本地文件，再用 `git diff content/` 看改了什么。
+Sveltia CMS 走浏览器的 File System Access API，**不需要起任何 proxy server**，
+`local_backend` 这个配置项它是不认的。
 
 ---
 

@@ -1,8 +1,10 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
 # ============================================================================
 # Sveltia CMS 配置 —— 老何的 OPC 站
 # ----------------------------------------------------------------------------
-# 后台读写的对象只有 content/ 里的 10 个文件，站点本身是静态导出（output: export），
-# 改完文件重新 build 就是新站。没有数据库，没有运行时。
+# 后台读写的对象只有 content/ 里的 11 个文件（site.yml + home.yml + 四个集合），
+# 站点本身是静态导出（output: export），改完文件重新 build 就是新站。
+# 没有数据库，没有运行时。
 #
 # 三条铁律（改这个文件前先读一遍）：
 #
@@ -14,7 +16,7 @@
 #       **文字** → 红色加粗（架构格「谁在干」里的 AI）
 #       [文字]   → 双框（首屏竖排大字里「一套」外面那两条竖线）
 #       {count}  → 自动替换成集合条数
-#       {id}     → 自动替换成 data/site.ts 里的微信号
+#       {id}     → 自动替换成 content/site.yml 里的微信号
 #    markdown / richtext 会把 **AI** 转成 <strong> 写回文件，全站样式当场崩。
 #
 # 3. home.yml 里各段的字段顺序按「老何多久改一次」排，不是按文件里的顺序排：
@@ -28,13 +30,11 @@ backend:
   repo: OWNER/REPO
   branch: main
 
-# Sveltia 官方原文：
+# 本地改内容不走 proxy，也不需要 proxy。Sveltia 官方原文：
 #   "For security and performance reasons, we don't support netlify-cms-proxy-server
 #    or decap-server. The local_backend option is ignored."
-# 本地改内容走的是 File System Access API（Chromium 内核浏览器直接写磁盘），
-# 不需要装任何 proxy。这个键留着不改变任何行为，只是将来若换回 Decap CMS
-# 时能直接起 decap-server 用。
-local_backend: true
+# 走的是 File System Access API：Chromium 内核浏览器直接拿到目录句柄写磁盘。
+# 所以这里刻意不写 local_backend —— 写了也是空转，还往控制台打两条 warning。
 
 # 图片一律落在仓库里的 public/uploads，站内地址是 /uploads/xxx。
 # 不接第三方图床。
@@ -236,11 +236,53 @@ collections:
         hint: "纯文本，原样存盘。"
 
 # ============================================================================
-# 单例：首页文案（content/home.yml）
-# 表单里的段的顺序 = 老何的改动频率，不是文件里的顺序。
+# 单例：站点设置（content/site.yml）+ 首页文案（content/home.yml）
+# 侧栏里出现的先后 = 下面数组的顺序，所以「站点设置」放第一位：
+# 换微信号、换二维码、换域名是全年最高频的三件事。
+# 首页文案内部各段的顺序 = 老何的改动频率，不是文件里的顺序。
 # ============================================================================
 
 singletons:
+  # ---------------------------------------------------------- 站点设置
+  - name: site
+    label: 站点设置（微信号 / 二维码 / 域名）
+    file: content/site.yml
+    format: yaml
+    icon: settings
+    fields:
+      - name: wechat
+        label: 微信号
+        widget: string
+        hint: "全站所有 `{id}` 都换成这个值：屏 7 卡片、复制按钮、屏 8 落款。改完重新 build 一起变。"
+      - name: qrSrc
+        label: 二维码图
+        widget: image
+        required: false
+        hint: "点上传，图会自动存进 public/uploads，写回的值是 /uploads/xxx.png。不传就显示虚线占位框。"
+      - name: qrAlt
+        label: 二维码的替代文字
+        widget: string
+        hint: "给读屏软件和图片加载失败时用。写清楚「谁的什么码」，别写「二维码」。"
+      - name: email
+        label: 邮箱
+        widget: string
+        required: false
+        hint: "留空 = 页脚不出邮箱这一项。宁可不显示，也不放一个假地址。"
+      - name: domain
+        label: 正式域名
+        widget: string
+        required: false
+        hint: "带 https://，例如 `https://laohe-opc.com`。留空 = 不出 canonical（本地预览时是对的）。"
+      - name: title
+        label: 浏览器标题
+        widget: string
+        hint: "搜索结果和标签页上的那行字，不进页面正文。"
+      - name: description
+        label: 搜索摘要
+        widget: text
+        hint: "搜索结果里标题下面那段。一行写完，别超 80 字，超了会被截断。"
+
+  # ---------------------------------------------------------- 首页文案
   - name: home
     label: 首页文案
     file: content/home.yml
@@ -367,7 +409,7 @@ singletons:
               - name: wechatIdLabel
                 label: 微信号那一行
                 widget: string
-                hint: "必须保留 `{id}` —— 它会被替换成 data/site.ts 里的微信号。删了就显示不出号。"
+                hint: "必须保留 `{id}` —— 它会被替换成「站点设置」里的微信号。删了就显示不出号。"
               - name: button
                 label: 按钮文字
                 widget: string
