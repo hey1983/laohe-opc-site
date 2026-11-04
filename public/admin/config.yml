@@ -27,7 +27,7 @@ backend:
   name: github
   # TODO(占位)：拿到 GitHub 账号后改成 用户名/仓库名。
   # 本地工作流不连远端，这个名字可以是假的；上线前必须改成真的。
-  repo: OWNER/REPO
+  repo: hey1983/laohe-opc-site
   branch: main
 
 # 本地改内容不走 proxy，也不需要 proxy。Sveltia 官方原文：
