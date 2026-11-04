@@ -1,0 +1,271 @@
+# ============================================================
+# 首页文案（屏 1 – 屏 8 + 页脚）
+# ------------------------------------------------------------
+# 这个文件是首页所有「会变的文字」的唯一来源，组件里不允许再写中文。
+# Git-based CMS 直接读写本文件；改完提交即上线，不需要动代码。
+#
+# 标记约定（只影响样式，不改变文字）：
+#   *文字*   → 红色强调（用于首屏架构条里的数字）
+#   **文字** → 红色加粗（用于架构格「谁在干」里的 AI）
+#   [文字]   → 双框（首屏竖排大字里「一套」外面那两条竖线）
+# 拆行/断行一律由 columns / lines 数组决定，不在字符串里塞换行符。
+# ============================================================
+
+site:
+  brand: "老何"
+  brandMark: "OPC"
+  nav:
+    - label: "作品"
+      href: "/works/"
+    - label: "文章"
+      href: "/articles/"
+    - label: "工具"
+      href: "/tools/"
+    - label: "课程"
+      href: "/courses/"
+    - label: "关于"
+      href: "/about/"
+
+# ---------- 屏 1 · 首屏 ----------
+hero:
+  identity:
+    name: "老何"
+    lines:
+      - "广西 · 一个人开公司"
+      - "四条业务线，十个部门"
+  # 竖排大字。一个数组元素 = 一列，从右往左读。
+  headline:
+    columns:
+      - "我没有团队，"
+      - "我有[一套]AI。"
+    # 供读屏与 SEO 使用的一行原文，必须与上面两列拼起来完全一致
+    plain: "我没有团队，我有一套 AI。"
+  subhead: "一个人的公司，是能开起来的。"
+  facts:
+    - text: "1 本书，5 章金句（《选择》）"
+      note: "截至 2026-04"
+    - text: "1 个 AI 应用（户型雷达 1D）"
+      note: "2026，本地可运行"
+    - text: "3.7 万+ 四平台粉丝合计（37,500）"
+      note: "截至 2026-08-15"
+  primaryCta:
+    label: "加微信，领工具包"
+    href: "#wechat"
+  secondaryCta:
+    label: "先免费读 →"
+    href: "/articles/"
+  seal:
+    mark: "老何"
+    lines:
+      - "这是我的工序说明书。"
+      - "不是成功学。"
+  archBar:
+    title: "*10* 个部门，*1* 个人，*9* 个 AI 在值班"
+    note: "2026-11 现状"
+    link:
+      label: "看架构 →"
+      href: "#arch"
+    departments: "行政 · 财务 · 法务 · 招聘 · 内容 · 培训 · 交付 · 咨询 · 技术 · 设计"
+    aside: "人事部没撤，改了名 —— 招的不是人，是模型"
+    footnote: "四个数字都有出处和截止日，没有出处的数字，我不写。"
+
+# ---------- 屏 2 · OPC 架构 ----------
+arch:
+  id: "arch"
+  title: "一个公司该有十块牌子，我一个人挂"
+  desc:
+    - "左边是常规公司要招的人。右边是同一套牌子挂在我墙上，每一块后面写着谁在干。"
+    - "我的名字只出现在三处：总经理、招聘部，和每一道按手印的工序。"
+  groups:
+    - label: "决策"
+      rows:
+        - left:
+            - name: "总经理"
+              strong: true
+          right:
+            - name: "总经理 —— 我"
+              who: "定方向、签字、对结果负责。这一格没人替得掉。"
+              variant: "biz"
+    - label: "职能"
+      rows:
+        - left:
+            - name: "行政部"
+            - name: "财务部"
+          right:
+            - name: "行政部"
+              who: "**AI** 排日程、起合同、整资料　·　我签字"
+            - name: "财务部"
+              who: "**AI** 记账、出表　·　代账公司报税"
+        - left:
+            - name: "法务部"
+            - name: "人事部"
+          right:
+            - name: "法务部"
+              who: "**AI** 起草、查条款　·　律师按次"
+            - name: "招聘部（原人事部）"
+              who: "招的不是人，是模型。名单在下面。"
+              variant: "hr"
+    - label: "业务"
+      rows:
+        - left:
+            - name: "内容部"
+            - name: "培训部"
+          right:
+            - name: "内容部"
+              who: "AI ＋ 家居新媒体<br>我拍我剪　·　**AI** 选题、写稿、字幕"
+              variant: "biz"
+            - name: "培训部"
+              who: "AI ＋ 培训<br>我讲　·　**AI** 课件、讲义、逐字稿"
+              variant: "biz"
+        - left:
+            - name: "交付部"
+            - name: "咨询部"
+          right:
+            - name: "交付部"
+              who: "IP 线下陪跑<br>我上门　·　**AI** 排计划、跟进度"
+              variant: "biz"
+            - name: "咨询部"
+              who: "品牌营销咨询<br>我谈　·　**AI** 调研、出方案"
+              variant: "biz"
+    - label: "支持"
+      rows:
+        - left:
+            - name: "技术部"
+            - name: "设计部"
+          right:
+            - name: "技术部"
+              who: "**AI** 写代码 —— 这个站就是它写的"
+            - name: "设计部"
+              who: "**AI** 出图、排版、封面"
+  staff:
+    title: "员工名单 —— 在编 15 个模型，分五个岗，全部不发工资"
+    note: "按岗位排，不按名气排"
+    columns:
+      - key: "推理 · 写稿岗"
+        members: ["DeepSeek", "Claude", "GPT"]
+      - key: "出图岗"
+        members: ["即梦", "Midjourney", "GPT-4o"]
+      - key: "视频岗"
+        members: ["可灵", "Sora", "剪映 AI"]
+      - key: "配音 · 转写岗"
+        members: ["豆包", "ElevenLabs", "通义听悟"]
+      - key: "代码岗"
+        members: ["Claude Code", "Cursor", "WorkBuddy"]
+
+# ---------- 屏 3 · 工具 ----------
+tools:
+  title: "先拿走，不用加微信"
+  desc: "这些是工具和边角料，不是方法。方法是卖的 —— 工具能让你少走一步，方法才让你少走一年。"
+  moreLabel: "全部 {count} 个工具 →"
+  moreHref: "/tools/"
+  cardLinkLabel: "看它是什么 →"
+
+# ---------- 屏 4 · 作品 ----------
+works:
+  title: "我做过的三件事"
+  desc: "不讲奖项，讲结果。每一个结果都带数字，数字的出处写在下面。"
+  moreLabel: "全部案例 →"
+  moreHref: "/works/"
+  cardLinkLabel: "看这个案例 →"
+
+# ---------- 屏 5 · 内容流 ----------
+feed:
+  title: "最近在写什么"
+  desc: "一条片剪完，顺手就是一篇文。所以这里更新得比你想象的勤。"
+  moreLabel: "全部内容 →"
+  moreHref: "/articles/"
+  rowLinkLabel: "读 →"
+
+# ---------- 屏 6 · 增值服务 ----------
+services:
+  title: "想再深一点，有三条路"
+  desc: "到这里才开始收钱。上面所有的东西都是免费的。"
+  moreLabel: "三条路各卖什么 →"
+  moreHref: "/courses/"
+  cards:
+    - tag: "C 端 · 主力"
+      tone: "red"
+      edge: "red"
+      title: "课程四阶"
+      summary: "从会做到能卖。每阶只交付一样成品。"
+      price: "¥ 价格"
+      # priceUnit 为空时不渲染单位
+      priceUnit: ""
+      priceMono: true
+      button: "加微信报名"
+      href: "#wechat"
+      ghost: false
+    - tag: "C 端 · 补充"
+      tone: "grey"
+      edge: "black"
+      title: "会员"
+      summary: "《选择》全文 ＋ 每月更新 ＋ 答疑。"
+      price: "¥ 99"
+      priceUnit: "/ 月"
+      priceMono: true
+      button: "加微信开通"
+      href: "#wechat"
+      ghost: true
+    - tag: "B 端 · 企业"
+      tone: "grey"
+      edge: "dashed"
+      title: "商务合作"
+      summary: "企业内训 / 品牌内容 / 长期顾问。"
+      price: "价格面谈，不公开报价"
+      priceUnit: ""
+      priceMono: false
+      button: "加微信聊"
+      href: "#wechat"
+      ghost: false
+
+# ---------- 屏 7 · 掏钱之前 ----------
+faq:
+  title: "掏钱之前，一般会问这五句"
+  desc: "我把最难听的那几个问题放在这里，答案也放在这里。"
+  items:
+    - q: "我零基础，能学吗？"
+      a: "能。四阶课第一阶就是从「打开软件」开始。"
+    - q: "要花多久？"
+      a: "每阶两周。但我建议你慢一点，别一口气买四阶。"
+    - q: "怎么上课？"
+      a: "录播 + 每周一次直播答疑。直播在周二、四、五、六晚。"
+    - q: "能退吗？"
+      a: "首月可退。我宁可退你钱，也不想留一个学不动的人。"
+    - q: "怎么联系你？"
+      a: "加微信，说清你要干什么，我回得比你想象的快。"
+  wechatCard:
+    id: "wechat"
+    title:
+      - "先加个微信"
+      - "把工具包拿走再说"
+    qrPlaceholder: "二维码"
+    wechatIdLabel: "微信号 {id}"
+    button: "复制微信号"
+    buttonDone: "已复制"
+
+# ---------- 屏 8 · 金句 ----------
+quote:
+  lines:
+    - "每个小细节比别人多做 1 分，"
+    - "我的整个竞争力就比别人多 10 分。"
+  signature: "—— 这是我把一个人的公司，跑成十个部门的全部方法"
+  sealMark: "老何"
+  footerLine: "微信 <b>{id}</b>　｜　有事直接说，不用客套"
+  footerAside: "↑ 上面五句常见问题，可以回去看"
+
+# ---------- 页脚 ----------
+footer:
+  name: "老何 · OPC"
+  copyright: "© 2026 老何的 AI 内容工作站　｜　桂 ICP 备 2026XXXXXX 号"
+  # href 为空 = 还没有链接，渲染成纯文字（不造假入口）
+  links:
+    - label: "抖音"
+      href: ""
+    - label: "视频号"
+      href: ""
+    - label: "小红书"
+      href: ""
+    - label: "B 站"
+      href: ""
+    - label: "RSS"
+      href: ""
