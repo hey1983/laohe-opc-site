@@ -1,0 +1,748 @@
+# ============================================================================
+# Sveltia CMS 配置 —— 老何的 OPC 站
+# ----------------------------------------------------------------------------
+# 后台读写的对象只有 content/ 里的 10 个文件，站点本身是静态导出（output: export），
+# 改完文件重新 build 就是新站。没有数据库，没有运行时。
+#
+# 三条铁律（改这个文件前先读一遍）：
+#
+# 1. 字段名必须和 YAML 里的键一模一样，大小写也算。写错一个字母，保存时那个键就没了。
+#
+# 2. 带行内标记的字段一律 widget: string，绝不用 markdown / richtext。
+#    标记约定（注释会丢，所以这条同时写进了每个相关字段的 hint）：
+#       *文字*   → 红色强调（首屏架构条里的数字）
+#       **文字** → 红色加粗（架构格「谁在干」里的 AI）
+#       [文字]   → 双框（首屏竖排大字里「一套」外面那两条竖线）
+#       {count}  → 自动替换成集合条数
+#       {id}     → 自动替换成 data/site.ts 里的微信号
+#    markdown / richtext 会把 **AI** 转成 <strong> 写回文件，全站样式当场崩。
+#
+# 3. home.yml 里各段的字段顺序按「老何多久改一次」排，不是按文件里的顺序排：
+#    services（价格）→ faq（微信号）→ hero → quote → footer → arch（一年一次）
+# ============================================================================
+
+backend:
+  name: github
+  # TODO(占位)：拿到 GitHub 账号后改成 用户名/仓库名。
+  # 本地工作流不连远端，这个名字可以是假的；上线前必须改成真的。
+  repo: OWNER/REPO
+  branch: main
+
+# Sveltia 官方原文：
+#   "For security and performance reasons, we don't support netlify-cms-proxy-server
+#    or decap-server. The local_backend option is ignored."
+# 本地改内容走的是 File System Access API（Chromium 内核浏览器直接写磁盘），
+# 不需要装任何 proxy。这个键留着不改变任何行为，只是将来若换回 Decap CMS
+# 时能直接起 decap-server 用。
+local_backend: true
+
+# 图片一律落在仓库里的 public/uploads，站内地址是 /uploads/xxx。
+# 不接第三方图床。
+media_folder: public/uploads
+public_folder: /uploads
+
+# 输出风格对齐现有文件：字符串一律双引号、2 空格缩进、序列项缩进一级。
+# omit_empty_optional_fields 打开，是为了不让空的可选字段（services 的 priceUnit、
+# footer 的 href）或标志位（arch 的 strong / variant）被写成 "" / false 塞回文件。
+# 组件对这些字段全按真假值判断（cell.strong ? …、cell.variant === "biz" …），
+# 键在不在、值是 "" 还是 undefined，渲染结果完全一样。
+output:
+  omit_empty_optional_fields: true
+  yaml:
+    quote: double
+    indent_size: 2
+    indent_sequences: true
+
+# ============================================================================
+# 集合（一个文件一个条目，文件名即 slug）
+# ============================================================================
+
+collections:
+  # ---------------------------------------------------------------- 工具
+  - name: tools
+    label: 工具
+    label_singular: 工具
+    folder: content/tools
+    extension: md
+    format: frontmatter
+    icon: handyman
+    description: "首页第 3 屏的三张卡。文件名就是网址：/tools/文件名/"
+    fields:
+      - name: title
+        label: 名称
+        widget: string
+        hint: "文件名就是 slug（网址 /tools/文件名/）。新建时请填英文短横线名，例如 koubo-workflow。"
+      - name: typeLabel
+        label: 类型角标
+        widget: string
+        hint: "例如「SKILL · 可复制」「资料 · 可下载」。中间是间隔号 · ，不是逗号。"
+      - name: tone
+        label: 角标底色
+        widget: select
+        options: [blue, red]
+        hint: "blue = 蓝底，red = 红底。"
+      - name: placeholder
+        label: 缩略图占位字
+        widget: string
+        hint: "还没有图时，灰底上显示的两个字。"
+      - name: order
+        label: 排序
+        widget: number
+        hint: "数字小的排前面。1 = 第一个。"
+      - name: summary
+        label: 一句话简介
+        widget: string
+        hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`，别用 Markdown 的下划线斜体。"
+      - name: body
+        label: 正文
+        widget: text
+        required: false
+        hint: "纯文本，原样存盘、不转 HTML。写 Markdown 语法也可以，等详情页开工再渲染。"
+
+  # ---------------------------------------------------------------- 作品
+  - name: works
+    label: 作品
+    label_singular: 作品
+    folder: content/works
+    extension: md
+    format: frontmatter
+    icon: work
+    description: "首页第 4 屏的三张案例卡。文件名就是网址：/works/文件名/"
+    fields:
+      - name: title
+        label: 案例名
+        widget: string
+        hint: "文件名就是 slug（网址 /works/文件名/）。新建时请填英文短横线名。"
+      - name: metric
+        label: 关键数字
+        widget: string
+        hint: "卡片上那个大号数字，例如「3.7 万粉」「3 个月」。带单位，别只写数字。"
+      - name: metricNote
+        label: 数字出处
+        widget: string
+        hint: "数字底下的那小字。必须有，站上的规矩是「没有出处的数字不写」。"
+      - name: placeholder
+        label: 配图占位字
+        widget: string
+      - name: order
+        label: 排序
+        widget: number
+        hint: "数字小的排前面。"
+      - name: summary
+        label: 一句话简介
+        widget: string
+        hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`。"
+      - name: body
+        label: 正文
+        widget: text
+        required: false
+        hint: "纯文本，原样存盘。详情页开工后再定渲染规则。"
+
+  # ---------------------------------------------------------------- 文章
+  - name: articles
+    label: 文章
+    label_singular: 文章
+    folder: content/articles
+    extension: md
+    format: frontmatter
+    icon: article
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    description: "首页第 5 屏的三行。按月份倒序，首页只取最新 3 篇。"
+    fields:
+      - name: title
+        label: 标题
+        widget: string
+        hint: "文件名就是 slug（网址 /articles/文件名/）。新建时请填英文短横线名，标题再长也别拿标题当文件名。"
+      - name: date
+        label: 月份
+        widget: string
+        hint: "格式固定 YYYY-MM，例如 2026-09。只到月，不要写日；写错排序会乱。"
+      - name: category
+        label: 分类
+        widget: string
+        hint: "两个字最好：方法论 / 复盘 / 工具。"
+      - name: order
+        label: 同月排序
+        widget: number
+        hint: "只对同一个月的文章有意义，数字小的排前面。"
+      - name: excerpt
+        label: 摘要
+        widget: string
+        required: false
+        hint: "留空就用正文开头。想加粗写 `**文字**`、想变红写 `*文字*`。"
+      - name: body
+        label: 正文
+        widget: text
+        required: false
+        hint: "纯文本，原样存盘、不转 HTML。Markdown 语法可以写，等详情页开工再渲染。"
+
+  # ---------------------------------------------------------------- 课程
+  - name: courses
+    label: 课程
+    label_singular: 课程
+    folder: content/courses
+    extension: md
+    format: frontmatter
+    icon: school
+    description: "课程详情用。首页第 6 屏那张课程卡读的是 home.yml 的 services.cards[0]，不是这里。"
+    fields:
+      - name: title
+        label: 课程名
+        widget: string
+        hint: "文件名就是 slug（网址 /courses/文件名/）。新建时请填英文短横线名。"
+      - name: tag
+        label: 角标
+        widget: string
+        hint: "例如「C 端 · 主力」。中间是间隔号 · 。"
+      - name: price
+        label: 价格
+        widget: string
+        hint: "带货币符号，例如 ¥ 1280。价格没定就写「价格待定」，别留空。"
+      - name: priceUnit
+        label: 价格单位
+        widget: string
+        required: false
+        hint: "留空 = 不显示单位。要显示就写 / 月、/ 期这种。"
+      - name: summary
+        label: 一句话简介
+        widget: string
+        hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`。"
+      - name: order
+        label: 排序
+        widget: number
+        hint: "数字小的排前面。"
+      - name: stages
+        label: 各阶
+        widget: list
+        summary: "{{name}} — {{deliverable}}"
+        hint: "一阶一行。顺序就是上课顺序，别乱拖。"
+        fields:
+          - name: name
+            label: 阶名
+            widget: string
+            hint: "例如「第一阶」。"
+          - name: deliverable
+            label: 这一阶的成品
+            widget: string
+            hint: "必须是一样拿得出手的成品，例如「一条 30 秒成品」。"
+      - name: body
+        label: 正文
+        widget: text
+        required: false
+        hint: "纯文本，原样存盘。"
+
+# ============================================================================
+# 单例：首页文案（content/home.yml）
+# 表单里的段的顺序 = 老何的改动频率，不是文件里的顺序。
+# ============================================================================
+
+singletons:
+  - name: home
+    label: 首页文案
+    file: content/home.yml
+    format: yaml
+    icon: home
+    fields:
+      # ------------------------------------------------------------ 1 · 屏 6 价格
+      - name: services
+        label: 屏 6 · 三条路（价格写这里，改得最勤）
+        widget: object
+        fields:
+          - name: title
+            label: 标题
+            widget: string
+          - name: desc
+            label: 说明
+            widget: string
+            hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`。"
+          - name: moreLabel
+            label: 底部链接文字
+            widget: string
+          - name: moreHref
+            label: 底部链接地址
+            widget: string
+            hint: "站内链接以 / 开头、以 / 结尾。"
+          - name: cards
+            label: 三张卡
+            widget: list
+            summary: "{{tag}} · {{title}}（{{price}}）"
+            hint: "顺序就是并排顺序，从左到右。第一张是主力卡。"
+            fields:
+              - name: tag
+                label: 角标
+                widget: string
+                hint: "例如「C 端 · 主力」。中间是间隔号 · 。"
+              - name: tone
+                label: 角标底色
+                widget: select
+                options: [red, grey]
+                hint: "red = 红底白字，grey = 灰底黑字。"
+              - name: edge
+                label: 卡片边框
+                widget: select
+                options: [red, black, dashed]
+                hint: "red / black = 顶上一条 4px 色条；dashed = 整卡虚线，不加色条。"
+              - name: title
+                label: 卡片标题
+                widget: string
+              - name: summary
+                label: 一句话说明
+                widget: string
+                hint: "纯文本单行。"
+              - name: price
+                label: 价格
+                widget: string
+                hint: "带货币符号，例如 ¥ 99。没定价就写「¥ 价格」这种占位，别留空导致布局塌。"
+              - name: priceUnit
+                label: 价格单位
+                widget: string
+                required: false
+                hint: "留空 = 不显示单位。要显示就写 / 月。"
+              - name: priceMono
+                label: 价格用等宽数字
+                widget: boolean
+                required: false
+              - name: button
+                label: 按钮文字
+                widget: string
+              - name: href
+                label: 按钮链接
+                widget: string
+                hint: "锚点写 #wechat，站内写 /courses/。"
+              - name: ghost
+                label: 按钮描边态
+                widget: boolean
+                required: false
+                hint: "打开 = 透明底描边按钮；关掉 = 实心按钮。"
+
+      # ------------------------------------------------------------ 2 · 屏 7 微信号
+      - name: faq
+        label: 屏 7 · 掏钱之前（微信号在这里）
+        widget: object
+        fields:
+          - name: title
+            label: 标题
+            widget: string
+          - name: desc
+            label: 说明
+            widget: string
+            hint: "纯文本单行。"
+          - name: items
+            label: 五问五答
+            widget: list
+            summary: "{{q}}"
+            hint: "一問一行。问题写「怎么联系你？」这种大白话，别写书面语。"
+            fields:
+              - name: q
+                label: 问题
+                widget: string
+              - name: a
+                label: 回答
+                widget: string
+                hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`。"
+          - name: wechatCard
+            label: 加微信卡片
+            widget: object
+            fields:
+              - name: id
+                label: 锚点 id
+                widget: string
+                hint: "首屏按钮和屏 6 三个按钮的 href 都指向 #wechat，改这里就得同时改那四处。"
+              - name: title
+                label: 两行大字
+                widget: list
+                hint: "一个元素 = 一行，不要在一个元素里塞换行。"
+                field:
+                  name: line
+                  label: 一行
+                  widget: string
+              - name: qrPlaceholder
+                label: 二维码占位字
+                widget: string
+                hint: "二维码图还没给，先显示这几个字。有图后换成图片字段。"
+              - name: wechatIdLabel
+                label: 微信号那一行
+                widget: string
+                hint: "必须保留 `{id}` —— 它会被替换成 data/site.ts 里的微信号。删了就显示不出号。"
+              - name: button
+                label: 按钮文字
+                widget: string
+              - name: buttonDone
+                label: 复制成功后的文字
+                widget: string
+                hint: "点一下复制微信号，按钮上会换成这几个字，2 秒后复原。"
+
+      # ------------------------------------------------------------ 3 · 屏 1 首屏
+      - name: hero
+        label: 屏 1 · 首屏
+        widget: object
+        fields:
+          - name: identity
+            label: 头像旁的身份
+            widget: object
+            fields:
+              - name: name
+                label: 名字
+                widget: string
+              - name: lines
+                label: 两行小字
+                widget: list
+                hint: "一个元素 = 一行。"
+                field:
+                  name: line
+                  label: 一行
+                  widget: string
+          - name: headline
+            label: 竖排大字
+            widget: object
+            hint: "整个首屏最贵的一块排版。改字之前先在手机上想一遍字数，字多了会换行。"
+            fields:
+              - name: columns
+                label: 竖排列
+                widget: list
+                hint: "一个元素 = 一列，从右往左读。列里的 `[文字]` 会被画上左右两条竖线（双框）；不要用 Markdown。"
+                field:
+                  name: column
+                  label: 一列
+                  widget: string
+              - name: plain
+                label: 读屏 / SEO 用的一行原文
+                widget: string
+                hint: "必须和上面两列拼起来一字不差（去掉 [ ] 之后）。读屏软件和搜索引擎只读这一行。"
+          - name: subhead
+            label: 副标题
+            widget: string
+            hint: "一句话，一行放得下为宜。"
+          - name: facts
+            label: 三个数字
+            widget: list
+            summary: "{{text}}"
+            hint: "三行，多了会撑破首屏。"
+            fields:
+              - name: text
+                label: 事实
+                widget: string
+                hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`。"
+              - name: note
+                label: 出处 / 截止日
+                widget: string
+                hint: "必须有。站上的规矩是「没有出处的数字不写」。"
+          - name: primaryCta
+            label: 主按钮
+            widget: object
+            fields:
+              - name: label
+                label: 文字
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+                hint: "锚点写 #wechat。"
+          - name: secondaryCta
+            label: 次按钮
+            widget: object
+            fields:
+              - name: label
+                label: 文字
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+          - name: seal
+            label: 印章
+            widget: object
+            fields:
+              - name: mark
+                label: 印面两个字
+                widget: string
+                hint: "只能两个字，竖排画在方框里。"
+              - name: lines
+                label: 印章旁的文字
+                widget: list
+                field:
+                  name: line
+                  label: 一行
+                  widget: string
+          - name: archBar
+            label: 首屏底部架构条
+            widget: object
+            fields:
+              - name: title
+                label: 架构条标题
+                widget: string
+                hint: "这一行里的数字要用 `*数字*` 包起来才会变红（例如 `*10*` 个部门），不包就是黑字。"
+              - name: note
+                label: 时间戳
+                widget: string
+                hint: "例如「2026-11 现状」。"
+              - name: link
+                label: 右侧链接
+                widget: object
+                fields:
+                  - name: label
+                    label: 文字
+                    widget: string
+                  - name: href
+                    label: 链接
+                    widget: string
+              - name: departments
+                label: 十个部门
+                widget: string
+                hint: "一行排开，用间隔号 · 隔开。数字要和标题里的 *10* 对得上。"
+              - name: aside
+                label: 右侧批注
+                widget: string
+                hint: "纯文本单行。"
+              - name: footnote
+                label: 脚注
+                widget: string
+                hint: "纯文本单行。"
+
+      # ------------------------------------------------------------ 4 · 屏 8 金句
+      - name: quote
+        label: 屏 8 · 金句
+        widget: object
+        fields:
+          - name: lines
+            label: 金句正文
+            widget: list
+            hint: "一个元素 = 一行。两句最好，多了字会缩。"
+            field:
+              name: line
+              label: 一行
+              widget: string
+          - name: signature
+            label: 落款
+            widget: string
+            hint: "纯文本单行。"
+          - name: sealMark
+            label: 印章两个字
+            widget: string
+            hint: "只能两个字。"
+          - name: footerLine
+            label: 微信号那行
+            widget: string
+            hint: "必须保留 `{id}`（替换成微信号）。想让号更显眼可以用 `<b></b>` 包住它，不要用 Markdown 的 `** **`。"
+          - name: footerAside
+            label: 小字提示
+            widget: string
+            hint: "纯文本单行。"
+
+      # ------------------------------------------------------------ 5 · 页脚
+      - name: footer
+        label: 页脚
+        widget: object
+        fields:
+          - name: name
+            label: 站名
+            widget: string
+          - name: copyright
+            label: 版权行
+            widget: string
+            hint: "备案号还没下来，现在是 2026XXXXXX 占位。下来了改这里。"
+          - name: links
+            label: 社交平台
+            widget: list
+            summary: "{{label}}"
+            hint: "链接留空 = 渲染成纯文字，不造假入口。等有了主页再填。"
+            fields:
+              - name: label
+                label: 平台名
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+                required: false
+                hint: "留空 = 只显示文字，不可点。"
+
+      # ------------------------------------------------------------ 6 · 屏 2 架构
+      - name: arch
+        label: 屏 2 · OPC 架构（一年改一次）
+        widget: object
+        fields:
+          - name: id
+            label: 锚点 id
+            widget: string
+            hint: "首屏架构条的链接指向 #arch，改这里要同时改 hero.archBar.link.href。"
+          - name: title
+            label: 标题
+            widget: string
+          - name: desc
+            label: 两段说明
+            widget: list
+            hint: "一个元素 = 一段，段间自动换行。"
+            field:
+              name: line
+              label: 一段
+              widget: string
+          - name: groups
+            label: 四组牌子
+            widget: list
+            summary: "{{label}}"
+            hint: "决策 / 职能 / 业务 / 支持。每组里的行是并排的两栏：左栏常规公司要招的人，右栏我墙上这块牌子谁在干。"
+            fields:
+              - name: label
+                label: 组名
+                widget: string
+              - name: rows
+                label: 行
+                widget: list
+                hint: "一行 = 左右两栏对齐的两个格子。左栏格子可以比右栏少（「决策」那组只有一格，会自己占满）。"
+                fields:
+                  - name: left
+                    label: 左栏（常规公司要招的人）
+                    widget: list
+                    summary: "{{name}}"
+                    fields:
+                      - name: name
+                        label: 职位名
+                        widget: string
+                      - name: strong
+                        label: 描红（总经理那格）
+                        widget: boolean
+                        required: false
+                        hint: "只有「总经理」这一格打开。"
+                  - name: right
+                    label: 右栏（谁在干）
+                    widget: list
+                    summary: "{{name}}"
+                    fields:
+                      - name: name
+                        label: 牌子名
+                        widget: string
+                        hint: "可以写成「招聘部（原人事部）」这种带括号的。"
+                      - name: who
+                        label: 谁在干
+                        widget: string
+                        hint: "两处规矩：①AI 两个字要用 `**AI**` 包起来才会变红加粗，单写 AI 是黑字；②要换行用 `<br>`，不要用 Markdown，也不要真按回车。"
+                      - name: variant
+                        label: 单元格描边
+                        widget: select
+                        options: [biz, hr]
+                        required: false
+                        hint: "biz = 红框（业务组那六格），hr = 招聘部专用。留空 = 普通细边。"
+          - name: staff
+            label: 员工名单
+            widget: object
+            fields:
+              - name: title
+                label: 标题
+                widget: string
+              - name: note
+                label: 右上角小字
+                widget: string
+              - name: columns
+                label: 五个岗位
+                widget: list
+                summary: "{{key}}"
+                hint: "一列一个岗位。名字数要和标题里的「15 个模型，五个岗」对得上。"
+                fields:
+                  - name: key
+                    label: 岗位
+                    widget: string
+                    hint: "例如「推理 · 写稿岗」。中间是间隔号 · 。"
+                  - name: members
+                    label: 该岗的模型
+                    widget: list
+                    hint: "一个元素 = 一行，一列竖着排。"
+                    field:
+                      name: member
+                      label: 模型名
+                      widget: string
+
+      # ------------------------------------------------------------ 7 · 屏 3/4/5 标题
+      - name: tools
+        label: 屏 3 · 工具（标题）
+        widget: object
+        hint: "三张卡的内容在左边「工具」集合里，这里只放屏标题。"
+        fields:
+          - name: title
+            label: 标题
+            widget: string
+          - name: desc
+            label: 说明
+            widget: string
+            hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`。"
+          - name: moreLabel
+            label: 底部链接文字
+            widget: string
+            hint: "必须保留 `{count}` —— 它会被替换成工具条数。"
+          - name: moreHref
+            label: 底部链接地址
+            widget: string
+          - name: cardLinkLabel
+            label: 卡片内链接文字
+            widget: string
+
+      - name: works
+        label: 屏 4 · 作品（标题）
+        widget: object
+        hint: "三张卡的内容在左边「作品」集合里，这里只放屏标题。"
+        fields:
+          - name: title
+            label: 标题
+            widget: string
+          - name: desc
+            label: 说明
+            widget: string
+          - name: moreLabel
+            label: 底部链接文字
+            widget: string
+          - name: moreHref
+            label: 底部链接地址
+            widget: string
+          - name: cardLinkLabel
+            label: 卡片内链接文字
+            widget: string
+
+      - name: feed
+        label: 屏 5 · 内容流（标题）
+        widget: object
+        hint: "三条内容在左边「文章」集合里，这里只放屏标题。"
+        fields:
+          - name: title
+            label: 标题
+            widget: string
+          - name: desc
+            label: 说明
+            widget: string
+          - name: moreLabel
+            label: 底部链接文字
+            widget: string
+          - name: moreHref
+            label: 底部链接地址
+            widget: string
+          - name: rowLinkLabel
+            label: 每行右侧链接文字
+            widget: string
+
+      # ------------------------------------------------------------ 8 · 站名与导航
+      - name: site
+        label: 站名与导航（基本不用动）
+        widget: object
+        fields:
+          - name: brand
+            label: 品牌名
+            widget: string
+            hint: "页面标题、导航左侧都读这里。"
+          - name: brandMark
+            label: 品牌后缀
+            widget: string
+            hint: "显示成「老何 · OPC」里的 OPC。"
+          - name: nav
+            label: 顶部导航
+            widget: list
+            summary: "{{label}}"
+            hint: "五项，顺序就是导航顺序。"
+            fields:
+              - name: label
+                label: 文字
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+                hint: "站内链接要以 / 开头、以 / 结尾（静态导出开了 trailingSlash，少了结尾斜杠会多一跳）。"

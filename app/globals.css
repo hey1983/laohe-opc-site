@@ -1047,6 +1047,13 @@
     letter-spacing: 0.14em;
     color: var(--ink-8);
   }
+  /* 二维码图到位后，图撑满 168 高的框，不再显示占位文字 */
+  .qr__box img {
+    display: block;
+    height: 100%;
+    width: auto;
+    object-fit: contain;
+  }
   .qr__id {
     margin-top: var(--sp-4);
     font-size: var(--fs-b3);

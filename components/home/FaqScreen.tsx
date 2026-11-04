@@ -1,6 +1,5 @@
 import { Fragment } from "react";
-import type { Home } from "@/lib/content";
-import { site } from "@/data/site";
+import { getSite, type Home } from "@/lib/content";
 import { CopyWeChat } from "@/components/cta/CopyWeChat";
 
 /**
@@ -9,9 +8,12 @@ import { CopyWeChat } from "@/components/cta/CopyWeChat";
  * 二维码卡是「加微信」这条动线的终点：全站所有「加微信」按钮都跳到这里（#wechat）。
  * 卡片里那个按钮不是跳转，是复制微信号 —— 在二维码图还没有的当下，
  * 复制是唯一真正能完成「加微信」这个动作的路径。图到位后换 <img>，按钮保留。
+ *
+ * 微信号、二维码路径都从 content/site.yml 取，组件里不留字面量。
  */
 export function FaqScreen({ block }: { block: Home["faq"] }) {
   const card = block.wechatCard;
+  const settings = getSite();
 
   return (
     <section className="screen">
@@ -44,15 +46,21 @@ export function FaqScreen({ block }: { block: Home["faq"] }) {
               ))}
             </div>
 
-            {/* TODO(素材)：二维码图未给。有图时这里换成 <img src={site.qrSrc} alt={site.qrAlt} /> */}
-            <div className="qr__box">{card.qrPlaceholder}</div>
+            {/* 有二维码图就显示图，没有就显示虚线占位框。两者高度都是 168，不跳版。 */}
+            <div className="qr__box">
+              {settings.qrSrc ? (
+                <img src={settings.qrSrc} alt={settings.qrAlt} />
+              ) : (
+                card.qrPlaceholder
+              )}
+            </div>
 
             <div className="qr__id">
-              {card.wechatIdLabel.replace("{id}", site.wechat)}
+              {card.wechatIdLabel.replace("{id}", settings.wechat)}
             </div>
 
             <CopyWeChat
-              id={site.wechat}
+              id={settings.wechat}
               label={card.button}
               doneLabel={card.buttonDone}
             />

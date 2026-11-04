@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import { getHome } from "@/lib/content";
-import { site } from "@/data/site";
+import { getHome, getSite } from "@/lib/content";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 
@@ -35,20 +34,23 @@ const noto = localFont({
 });
 
 /**
- * 站点元信息里的品牌与全名从 content/home.yml 的 site 段取 ——
- * 那个文件是品牌与导航的唯一真源，data/site.ts 里不再存一份，免得两处打架。
+ * 两个真源，各管一段，不重叠：
+ *   content/home.yml 的 site 段 → 品牌名与导航（老何自己改）
+ *   content/site.yml           → 微信号、二维码、域名、站点 title/description
+ * 两个文件都在 content/ 里，后台都能改，没有藏在 .ts 里的值。
  */
 const brand = getHome().site;
+const settings = getSite();
 
 export const metadata: Metadata = {
   title: {
-    default: site.title,
+    default: settings.title,
     template: `%s｜${brand.brand} · ${brand.brandMark}`,
   },
-  description: site.description,
+  description: settings.description,
   applicationName: `${brand.brand} · ${brand.brandMark}`,
   authors: [{ name: brand.brand }],
-  ...(site.domain ? { metadataBase: new URL(site.domain) } : {}),
+  ...(settings.domain ? { metadataBase: new URL(settings.domain) } : {}),
 };
 
 export const viewport = {

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>内容后台 · 老何 OPC</title>
+
+    <!--
+      Sveltia CMS，CDN 直引，不加构建依赖。
+
+      两个不要动的地方（官方文档专门点名过 AI agent 爱犯）：
+      1. 不要加 type="module" —— 这个包是 IIFE，加了 module 就不再自动挂载。
+      2. 不要再引一份 CSS —— 样式全在 JS 里，另引会把主题打乱。
+
+      配置文件默认读同目录的 config.yml，所以不需要额外的 link 标签。
+
+      本地改内容：npm run dev 之后打开 http://localhost:3000/admin/index.html
+      （必须带 index.html），点「Work with Local Repository」选仓库根目录
+      D:\老何的OPC建站\site —— 要 .git 在那一层，Sveltia 靠 File System Access API
+      直接写磁盘，不需要 proxy server。只支持 Chrome / Edge 这类 Chromium 内核浏览器。
+    -->
+    <script src="https://unpkg.com/@sveltia/cms/dist/sveltia-cms.js"></script>
+  </head>
+  <body></body>
+</html>

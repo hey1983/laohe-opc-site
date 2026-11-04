@@ -57,8 +57,163 @@ function parseFrontmatter<T>(file: string): { data: T; body: string } {
   return { data, body: match[2].trim() };
 }
 
+/* ------------------------------------------------------------------ */
+/* 字段校验                                                            */
+/*                                                                     */
+/* 后台（public/admin/config.yml）是给人改内容用的，改错了不该等到页面   */
+/* 上才发现 —— 缺一个 order 会让排序静默变样，缺一个 title 会让卡片标题  */
+/* 空着。所以在这里按字段清单硬校验一次：缺字段 / 类型不对，构建直接失败，*/
+/* 报错里带文件名和字段名，不静默降级。                                  */
+/*                                                                     */
+/* 规则写法（够用就行，不引 zod）：                                      */
+/*   "string"        必填字符串                                        */
+/*   "string?"       可空（空字符串、null、undefined 都放过）            */
+/*   "number"        必填数字                                          */
+/*   "boolean"       必填布尔                                          */
+/*   "array"         必填非空数组                                       */
+/*   "string:red|grey"  必填字符串，且值必须在给定的枚举里               */
+/*   "arch.groups"   带点的按路径取，用来校验嵌套段                     */
+/* ------------------------------------------------------------------ */
+
+type Rule = string;
+
+const SITE_SPEC: Record<string, Rule> = {
+  wechat: "string",
+  email: "string?",
+  qrSrc: "string?",
+  qrAlt: "string",
+  domain: "string?",
+  title: "string",
+  description: "string",
+};
+
+const HOME_SPEC: Record<string, Rule> = {
+  "site.brand": "string",
+  "site.brandMark": "string",
+  "site.nav": "array",
+  "hero.identity.lines": "array",
+  "hero.headline.columns": "array",
+  "hero.headline.plain": "string",
+  "hero.subhead": "string",
+  "hero.facts": "array",
+  "hero.primaryCta.label": "string",
+  "hero.primaryCta.href": "string",
+  "hero.seal.mark": "string",
+  "hero.archBar.title": "string",
+  "hero.archBar.departments": "string",
+  "arch.id": "string",
+  "arch.title": "string",
+  "arch.groups": "array",
+  "arch.staff.columns": "array",
+  "tools.title": "string",
+  "tools.moreLabel": "string",
+  "tools.moreHref": "string",
+  "works.title": "string",
+  "works.moreHref": "string",
+  "feed.title": "string",
+  "feed.rowLinkLabel": "string",
+  "services.title": "string",
+  "services.cards": "array",
+  "faq.items": "array",
+  "faq.wechatCard.id": "string",
+  "faq.wechatCard.title": "array",
+  "faq.wechatCard.wechatIdLabel": "string",
+  "quote.lines": "array",
+  "quote.signature": "string",
+  "footer.name": "string",
+  "footer.copyright": "string",
+};
+
+const TOOL_SPEC: Record<string, Rule> = {
+  title: "string",
+  typeLabel: "string",
+  tone: "string:blue|red",
+  placeholder: "string",
+  order: "number",
+  summary: "string",
+};
+
+const WORK_SPEC: Record<string, Rule> = {
+  title: "string",
+  metric: "string",
+  metricNote: "string",
+  placeholder: "string",
+  order: "number",
+  summary: "string",
+};
+
+const ARTICLE_SPEC: Record<string, Rule> = {
+  title: "string",
+  date: "string",
+  category: "string",
+  order: "number",
+  excerpt: "string?",
+};
+
+const COURSE_SPEC: Record<string, Rule> = {
+  title: "string",
+  tag: "string",
+  price: "string",
+  priceUnit: "string?",
+  summary: "string",
+  order: "number",
+  stages: "array",
+};
+
+/** 按点路径取值： "hero.headline.plain" → data.hero.headline.plain */
+function getPath(data: unknown, key: string): unknown {
+  return key
+    .split(".")
+    .reduce<unknown>(
+      (acc, part) => (acc as Record<string, unknown> | undefined)?.[part],
+      data,
+    );
+}
+
+/** 单条规则 → 通过返回 null，不通过返回一句人话 */
+function checkRule(value: unknown, rule: Rule): string | null {
+  const [rawKind, enumList] = rule.split(":");
+  const optional = rawKind.endsWith("?");
+  const kind = rawKind.replace("?", "");
+
+  const empty = value === undefined || value === null || value === "";
+  if (empty) return optional ? null : `缺字段（应为 ${kind}）`;
+
+  if (kind === "string" && typeof value !== "string") return `应为 string，实际是 ${typeof value}`;
+  if (kind === "number" && typeof value !== "number") return `应为 number，实际是 ${typeof value}`;
+  if (kind === "boolean" && typeof value !== "boolean") return `应为 boolean，实际是 ${typeof value}`;
+  if (kind === "array") {
+    if (!Array.isArray(value)) return `应为数组，实际是 ${typeof value}`;
+    if (value.length === 0) return "数组是空的";
+  }
+  if (enumList) {
+    const allowed = enumList.split("|");
+    if (!allowed.includes(String(value))) {
+      return `值 ${JSON.stringify(value)} 不在 ${allowed.join(" / ")} 里`;
+    }
+  }
+  return null;
+}
+
+/** 一条不合格就抛，报错里带文件名 + 字段名 + 原因，一次列全不挤牙膏 */
+function validate(file: string, data: unknown, spec: Record<string, Rule>): void {
+  if (!data || typeof data !== "object") {
+    throw new Error(`[content] ${file} 不是对象，没法校验`);
+  }
+  const bad = Object.entries(spec)
+    .map(([key, rule]) => {
+      const why = checkRule(getPath(data, key), rule);
+      return why ? `${key} —— ${why}` : null;
+    })
+    .filter((line): line is string => line !== null);
+
+  if (bad.length) {
+    throw new Error(`[content] ${file} 字段校验没过：\n  · ${bad.join("\n  · ")}`);
+  }
+}
+
 /** 读一个集合目录，按 order 升序（order 相同按 slug） */
-function readCollection<T>(dir: string): Array<T & { slug: string }> {
+function readCollection<T>(dir: string, spec?: Record<string, Rule>): Array<T & { slug: string }> {
   const abs = path.join(CONTENT_ROOT, dir);
   if (!fs.existsSync(abs)) return [];
 
@@ -67,6 +222,7 @@ function readCollection<T>(dir: string): Array<T & { slug: string }> {
     .filter((f) => f.endsWith(".md"))
     .map((f) => {
       const { data } = parseFrontmatter<T>(path.join(abs, f));
+      if (spec) validate(`content/${dir}/${f}`, data, spec);
       return { ...data, slug: f.replace(/\.md$/, "") };
     })
     .sort((a, b) => {
@@ -83,6 +239,26 @@ function readCollection<T>(dir: string): Array<T & { slug: string }> {
 
 export type NavItem = { label: string; href: string };
 export type Cta = { label: string; href: string };
+
+/**
+ * 站点设置（content/site.yml）。
+ *
+ * 为什么这些不是「页面内容」却也在 content/ 里：换微信号、换二维码、换域名
+ * 一年要发生好几次，每一次都不该找开发改 .ts 再重新 build。
+ * 三个字段允许留空，且留空是有含义的，不是没填：
+ *   email  → 页脚不出邮箱这一项
+ *   qrSrc  → 二维码位置渲染虚线占位框
+ *   domain → 不出 canonical
+ */
+export type Site = {
+  wechat: string;
+  email: string;
+  qrSrc: string;
+  qrAlt: string;
+  domain: string;
+  title: string;
+  description: string;
+};
 
 export type Home = {
   site: { brand: string; brandMark: string; nav: NavItem[] };
@@ -239,21 +415,48 @@ export type Course = {
 /* ------------------------------------------------------------------ */
 
 let homeCache: Home | null = null;
+let siteCache: Site | null = null;
+
+/**
+ * 站点设置。空的三个字段在这里兜成空串 ——
+ * 后台的 omit_empty_optional_fields 打开后，空值键保存时会被删掉，
+ * 到这里就变成 undefined。类型声明是 string，那就补回来，
+ * 别让调用方去猜"到底有没有这个键"。
+ */
+export function getSite(): Site {
+  if (!siteCache) {
+    const file = "content/site.yml";
+    const data = readYaml<Site>(path.join(CONTENT_ROOT, "site.yml"));
+    validate(file, data, SITE_SPEC);
+    siteCache = {
+      wechat: data.wechat,
+      email: data.email ?? "",
+      qrSrc: data.qrSrc ?? "",
+      qrAlt: data.qrAlt,
+      domain: data.domain ?? "",
+      title: data.title,
+      description: data.description,
+    };
+  }
+  return siteCache;
+}
 
 export function getHome(): Home {
   if (!homeCache) {
-    homeCache = readYaml<Home>(path.join(CONTENT_ROOT, "home.yml"));
+    const data = readYaml<Home>(path.join(CONTENT_ROOT, "home.yml"));
+    validate("content/home.yml", data, HOME_SPEC);
+    homeCache = data;
   }
   return homeCache;
 }
 
-export const getTools = () => readCollection<Tool>("tools");
-export const getWorks = () => readCollection<Work>("works");
-export const getCourses = () => readCollection<Course>("courses");
+export const getTools = () => readCollection<Tool>("tools", TOOL_SPEC);
+export const getWorks = () => readCollection<Work>("works", WORK_SPEC);
+export const getCourses = () => readCollection<Course>("courses", COURSE_SPEC);
 
 /** 文章按日期倒序（同一月按 order），首页只取前三条 */
 export function getArticles(): Array<Article & { slug: string }> {
-  return readCollection<Article>("articles").sort((a, b) => {
+  return readCollection<Article>("articles", ARTICLE_SPEC).sort((a, b) => {
     if (a.date !== b.date) return a.date < b.date ? 1 : -1;
     return (a.order ?? 99) - (b.order ?? 99);
   });

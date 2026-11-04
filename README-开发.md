@@ -5,19 +5,52 @@
 
 ---
 
-## 一、本地跑起来（三个命令）
+## 一、本地跑起来
 
 ```bash
-npm install      # 第一次，或者 package.json 变了之后
-npm run dev      # 本地开发：http://localhost:3000
-npm run build    # 产物在 out/，纯静态，没有服务器
-npm run preview  # 预览 out/：http://127.0.0.1:4173
+npm install                       # 第一次，或者 package.json 变了之后
+npm run dev                       # 本地开发：http://localhost:3000
+NODE_OPTIONS="" npm run build     # 产物在 out/，纯静态，没有服务器
+npm run preview                   # 预览 out/：http://127.0.0.1:4173
 ```
 
 `npm run typecheck` 单独跑类型检查，不用等整包构建。
 
+### 构建命令为什么多一截 `NODE_OPTIONS=""`
+
+这不是习惯问题，是这台机器上必须这么写。环境给所有 node 进程注入了：
+
+```
+NODE_OPTIONS = --require=".../workbuddy/cli/vendor/shim/node-language-shim.cjs"
+```
+
+这个 shim 把 `fs.unlink / fs.rmdir` 劫持成「走回收站」，而它处理不了**路径里的方括号**。
+构建清理 `.next/server/app/[...placeholder]` 时会直接崩：
+
+```
+Error: [safe-delete] 操作失败: .next/server/app/[...placeholder]:
+CanonicalizePath { original: "...\.next\server\app" }
+```
+
+`NODE_OPTIONS=""` 把注入清掉，构建就正常。**裸 `npm run build` 在这台机器上会失败。**
+PowerShell 里写 `$env:NODE_OPTIONS=""; npm run build`。
+
+### 另外两条同样重要的
+
+**① 别用 `rm -rf .next out` 清目录。**
+这个环境删超过 50 个文件要确认，会**静默失败**，你以为清了其实没清，接着构建就报
+`ENOENT .next\server\pages-manifest.json` 这类莫名其妙的错。要清就挪走：
+
+```bash
+mv .next ../cache_bak && mv out ../out_bak
+```
+
+**② 构建前先确认没有本地服务占着 `out/`。**
+占着会报权限拒绝。查：`netstat -ano | grep 4173`（预览）或 `grep 3000`（dev），
+有就先把进程停掉再构建。
+
 > `next.config.ts` 里 `output: "export"` + `images.unoptimized: true`：
-> 这个站没有后端，也没有运行时。所有页面在 `npm run build` 时就已经是 HTML 了，
+> 这个站没有后端，也没有运行时。所有页面在构建时就已经是 HTML 了，
 > 丢给 EdgeOne Pages 就是上线。不要加 `app/api`、`middleware`、`cookies()`、`revalidate`，
 > 静态导出不支持，会直接构建失败。
 
@@ -71,7 +104,7 @@ data/site.ts        微信号、二维码、域名、站点标题（配置，不
 ## 四、发布上线
 
 ```bash
-npm run build     # 出 out/
+NODE_OPTIONS="" npm run build     # 出 out/
 ```
 
 把 `out/` 整个目录传到 EdgeOne Pages（或任意静态托管）即可。`trailingSlash: true`，

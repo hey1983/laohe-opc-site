@@ -1,6 +1,5 @@
 import { Fragment } from "react";
-import type { Home } from "@/lib/content";
-import { site } from "@/data/site";
+import { getSite, type Home } from "@/lib/content";
 import { Avatar } from "@/components/ui/Avatar";
 import { RichText } from "@/components/ui/RichText";
 
@@ -15,6 +14,8 @@ import { RichText } from "@/components/ui/RichText";
  * 第 2 行右端距印章 117px，塞得下一个字。
  */
 export function QuoteScreen({ block }: { block: Home["quote"] }) {
+  const settings = getSite();
+
   return (
     <section className="screen">
       <div className="quote-wrap">
@@ -36,7 +37,7 @@ export function QuoteScreen({ block }: { block: Home["quote"] }) {
 
       <div className="qft">
         <div>
-          <RichText text={block.footerLine.replace("{id}", site.wechat)} />
+          <RichText text={block.footerLine.replace("{id}", settings.wechat)} />
         </div>
         <div>{block.footerAside}</div>
       </div>
