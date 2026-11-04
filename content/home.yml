@@ -200,7 +200,7 @@ services:
       edge: "black"
       title: "会员"
       summary: "《选择》全文 ＋ 每月更新 ＋ 答疑。"
-      price: "¥ 99"
+      price: "¥ 119"
       priceUnit: "/ 月"
       priceMono: true
       button: "加微信开通"
