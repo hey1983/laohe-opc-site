@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import yaml from "js-yaml";
+import { load as loadYaml } from "js-yaml";
 
 /**
  * 内容层：构建期读 content/ 目录，全部在服务端跑完。
@@ -30,7 +30,16 @@ function readFile(file: string): string {
   }
 }
 
-/** 拆 frontmatter：文件必须以 `---` 开头 */
+/** 读纯 YAML 文件（home.yml 这种整份都是数据的，没有 frontmatter 分界） */
+function readYaml<T>(file: string): T {
+  const data = loadYaml(readFile(file).replace(/^\uFEFF/, "")) as T;
+  if (!data || typeof data !== "object") {
+    throw new Error(`[content] ${path.relative(process.cwd(), file)} 不是有效的 YAML 对象`);
+  }
+  return data;
+}
+
+/** 拆 frontmatter：集合里的 .md 必须以 `---` 开头 */
 function parseFrontmatter<T>(file: string): { data: T; body: string } {
   const raw = readFile(file).replace(/^\uFEFF/, "");
   const match = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(raw);
@@ -39,7 +48,7 @@ function parseFrontmatter<T>(file: string): { data: T; body: string } {
       `[content] ${path.relative(process.cwd(), file)} 缺少 frontmatter（文件必须以 --- 开头）`,
     );
   }
-  const data = yaml.load(match[1]) as T;
+  const data = loadYaml(match[1]) as T;
   if (!data || typeof data !== "object") {
     throw new Error(
       `[content] ${path.relative(process.cwd(), file)} 的 frontmatter 不是对象`,
@@ -233,8 +242,7 @@ let homeCache: Home | null = null;
 
 export function getHome(): Home {
   if (!homeCache) {
-    const { data } = parseFrontmatter<Home>(path.join(CONTENT_ROOT, "home.yml"));
-    homeCache = data;
+    homeCache = readYaml<Home>(path.join(CONTENT_ROOT, "home.yml"));
   }
   return homeCache;
 }

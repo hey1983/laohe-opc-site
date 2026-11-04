@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   reactStrictMode: true,
+  // 开发态左下角那个圆形角标会在截图里留一个黑点，验收要截图，关掉
+  devIndicators: false,
 };
 
 export default nextConfig;

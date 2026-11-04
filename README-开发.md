@@ -1,34 +1,105 @@
 # 老何的AI内容工作站 · 开发说明
 
-这份文档只讲三件事：**怎么在本地跑起来、怎么改内容、怎么发布上线**。技术细节（令牌、组件、版式规则）写在 `docs/design-spec.md` 与 `docs/site-spec.md` 里，改样式前先看那两份。
+这份文档只讲四件事：**怎么在本地跑起来、内容在哪改、样式在哪改、怎么发布上线**。
+版式依据是 `_布局图/首页长图v3.html`（视觉定稿）与 `docs/design-tokens-spacing.md`（栅格 / 间距 / 字号）。
+
+---
 
 ## 一、本地跑起来（三个命令）
 
-装一次依赖，之后每天只需要 `npm run dev`：
-
 ```bash
 npm install      # 第一次，或者 package.json 变了之后
-npm run dev      # 本地开发：打开 http://localhost:3000
+npm run dev      # 本地开发：http://localhost:3000
+npm run build    # 产物在 out/，纯静态，没有服务器
+npm run preview  # 预览 out/：http://127.0.0.1:4173
 ```
 
-改代码/改文案会自动刷新。想看「上线后的真实样子」（纯静态、没有开发工具），跑：
+`npm run typecheck` 单独跑类型检查，不用等整包构建。
+
+> `next.config.ts` 里 `output: "export"` + `images.unoptimized: true`：
+> 这个站没有后端，也没有运行时。所有页面在 `npm run build` 时就已经是 HTML 了，
+> 丢给 EdgeOne Pages 就是上线。不要加 `app/api`、`middleware`、`cookies()`、`revalidate`，
+> 静态导出不支持，会直接构建失败。
+
+---
+
+## 二、改内容：只动 `content/`
+
+```
+content/
+  home.yml          首页八屏 + 页脚的全部文案
+  articles/*.md     文章（首页第 5 屏读最新 3 篇）
+  works/*.md        作品 / 案例（第 4 屏读前 3 个）
+  tools/*.md        工具（第 3 屏）
+  courses/*.md      课程（给下一步 /courses 用）
+data/site.ts        微信号、二维码、域名、站点标题（配置，不是文案）
+```
+
+- **文件名就是网址**：`content/works/jiaju-leida.md` → `/works/jiaju-leida/`。
+- 每个 `.md` 开头夹在两条 `---` 之间的部分是字段（frontmatter），下面才是正文。首页现在只用字段。
+- `order` 控制排序，不写就排最后。文章按 `date` 倒序。
+- `home.yml` 里有三种行内标记，只影响样式、不改文字：
+
+| 写法 | 效果 | 用在哪 |
+|---|---|---|
+| `*10*` | 红色数字 | 首屏底部架构条 |
+| `**AI**` | 红色加粗 | 架构格「谁在干」 |
+| `[一套]` | 外面加两道竖线 | 首屏竖排大字 |
+
+- 两个占位符会被自动替换：`{count}` → 工具实际条数，`{id}` → `data/site.ts` 里的微信号。
+
+**上线前必须替换的四处**（都在 `data/site.ts`，都标了 `TODO(素材)`）：
+微信号、邮箱、二维码图、备案域名。二维码图放 `public/wechat/qr.png`，然后把路径填进 `qrSrc`。
+
+---
+
+## 三、改样式：只动 `app/globals.css`
+
+**色值、间距、字号只允许出现在文件顶部的 `:root` 里。** 下面的规则一律引用变量，
+组件里不写任何颜色或尺寸。这条不是洁癖：客户改主意时，改一行就够了。
+
+- 间距只有十档：`4 / 8 / 12 / 16 / 24 / 32 / 48 / 64 / 96 / 128`（`--sp-1` … `--sp-10`）。表外无值。
+- 栅格：画布 1440、页边距 64、内容区 1312、12 栏、槽宽 32、列宽 80。**全站只有一条左基线：64。**
+- 字号 11 档（`--fs-*`）。显示层走宋体文件，正文走思源黑体文件，都通过 `next/font/local` 自托管。
+- 桌面（≥1024）首屏是绝对定位（照抄长图坐标）；窄屏（<1024）整页退回单列流式。
+  **同一套 DOM**，靠媒体查询换布局 —— 不要为了移动端复制一份结构出来，两份一定会漂。
+
+改完必须看一眼三档：1440 / 768 / 375。375 有横向溢出就是错的。
+
+---
+
+## 四、发布上线
 
 ```bash
-npm run build    # 产物在 out/ 目录，一条命令跑完 26 个页面
-npm run preview  # 打开 http://127.0.0.1:4173 预览 out/ 里的静态站
+npm run build     # 出 out/
 ```
 
-`npm run build` 必须零报错。报错信息里出现 `WeChatProvider 缺失`，说明有新组件把「加微信」按钮放到了 `app/layout.tsx` 的 `WeChatProvider` 外面；出现 `EPERM .next/trace`，多半是上一次构建的进程没退干净，删掉 `.next` 再跑一次。
+把 `out/` 整个目录传到 EdgeOne Pages（或任意静态托管）即可。`trailingSlash: true`，
+所以每个页面是 `目录/index.html` 的形态，托管方不需要额外的重写规则。
 
-## 二、改文案 / 换素材（只改两个地方）
+---
 
-- **文案**：全在 `data/` 目录，按块分文件（`site.ts` 站点信息、`home.ts` 首页、`works.ts` 三件硬作品、`lines.ts` 九条线、`courses.ts` 四阶课）。页面文件里不写文案，改文案不用碰 `app/`。
-- **素材**：微信号、邮箱、二维码图、域名这四样集中在 `data/site.ts` 顶部，代码里标了 `TODO(素材)`。填上微信号、把二维码放进 `public/wechat/qr-a.png`、再把 `qrSrc` 改成 `/wechat/qr-a.png`，全站的加微信入口、弹层、页脚、底部固定条会一起生效——现在没有素材，所以页面上显示的是「二维码待补」「邮箱待补」，这是故意的，不是坏图。
+## 五、目录速查
 
-## 三、发布到 EdgeOne Pages
+```
+app/
+  layout.tsx              字体 + 导航 + 页脚 + .page 容器（全站共用）
+  page.tsx                首页：八个 section 按顺序拼起来
+  globals.css             设计令牌 + 全部组件样式
+  not-found.tsx           404
+  [...placeholder]/page.tsx  首页以外的落点（本轮是占位页，路径从 content/ 生成）
+components/
+  layout/   导航、页脚
+  home/     八屏各自的组件
+  ui/       头像剪影、行内标记渲染
+  cta/      复制微信号按钮（全站唯一的客户端交互）
+lib/content.ts            构建期读 content/ 的那一层
+```
 
-1. 本地 `npm run build` 通过，确认 `out/index.html` 存在。
-2. 腾讯云 EdgeOne Pages 新建项目 → 选「直接上传」或连 Git 仓库；构建命令 `npm run build`，输出目录 `out`，Node 版本选 20 或以上。
-3. 发布后先用平台给的默认域名访问（免备案、自动 HTTPS）。**自定义域名放到第二步**：绑自有域名要确认走的是海外/边缘节点，国内节点需要 ICP 备案，且个人备案对「课程售卖」内容有审核风险。
+---
 
-上线前必查四项：把手机连 4G 打开首页看首屏多久出来；点「加微信」能弹二维码、能复制微信号；在手机上往下滑到底，页脚三条声明都在；`out/` 里没有 `_shots`、`.next` 这类开发目录。
+## 六、以后要铺别的页面时
+
+1. 新建 `app/works/page.tsx` 这类真页面；
+2. 把对应路径从 `lib/content.ts` 的 `getAllRoutes()` 里删掉 —— 占位页就自动消失，不会有两份；
+3. 文案照样进 `content/`，不要在组件里写中文。
