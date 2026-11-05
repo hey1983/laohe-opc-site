@@ -12,8 +12,8 @@
 #
 # 2. 带行内标记的字段一律 widget: string，绝不用 markdown / richtext。
 #    标记约定（注释会丢，所以这条同时写进了每个相关字段的 hint）：
-#       *文字*   → 红色强调（首屏架构条里的数字）
-#       **文字** → 红色加粗（架构格「谁在干」里的 AI）
+#       *文字*   → 首屏红带上数字的强调（等宽 + 6px 下划粗线，反白）
+#       **文字** → 青色加粗（青 = 机器在干，用于架构格里的 AI）
 #       [文字]   → 双框（首屏竖排大字里「一套」外面那两条竖线）
 #       {count}  → 自动替换成集合条数
 #       {id}     → 自动替换成 content/site.yml 里的微信号
@@ -90,7 +90,7 @@ collections:
         label: 角标底色
         widget: select
         options: [blue, red]
-        hint: "blue = 蓝底，red = 红底。"
+        hint: "blue = 青色顶条 + 青角标（含义是「机器能执行」）；red = 墨色角标（资料类）。红色已是装帧色，不再做标签色。"
       - name: placeholder
         label: 缩略图占位字
         widget: string
@@ -329,15 +329,15 @@ singletons:
                 widget: string
                 hint: "例如「C 端 · 主力」。中间是间隔号 · 。"
               - name: tone
-                label: 角标底色
+                label: 角标底色（已停用）
                 widget: select
                 options: [red, grey]
-                hint: "red = 红底白字，grey = 灰底黑字。"
+                hint: "v2 起不再影响颜色：红底屏上三张卡的角标统一用灰。留着只是为不丢旧数据。"
               - name: edge
                 label: 卡片边框
                 widget: select
                 options: [red, black, dashed]
-                hint: "red / black = 顶上一条 4px 色条；dashed = 整卡虚线，不加色条。"
+                hint: "red = 主力卡（整块翻成纸色 + 黑实心按钮）；black = 普通卡（纸色 + 描边按钮）；dashed = 整卡虚线 + 描边按钮。三张卡都是纸色底 —— 窗口不能还是红的。"
               - name: title
                 label: 卡片标题
                 widget: string
@@ -526,7 +526,7 @@ singletons:
               - name: title
                 label: 架构条标题
                 widget: string
-                hint: "这一行里的数字要用 `*数字*` 包起来才会变红（例如 `*10*` 个部门），不包就是黑字。"
+                hint: "这一行里的数字要用 `*数字*` 包起来才会做反白强调（例如 `*10*` 个部门），不包就是普通反白字。"
               - name: note
                 label: 时间戳
                 widget: string
@@ -654,7 +654,7 @@ singletons:
                         label: 职位名
                         widget: string
                       - name: strong
-                        label: 描红（总经理那格）
+                        label: 加强（总经理那格）
                         widget: boolean
                         required: false
                         hint: "只有「总经理」这一格打开。"
@@ -670,13 +670,18 @@ singletons:
                       - name: who
                         label: 谁在干
                         widget: string
-                        hint: "两处规矩：①AI 两个字要用 `**AI**` 包起来才会变红加粗，单写 AI 是黑字；②要换行用 `<br>`，不要用 Markdown，也不要真按回车。"
+                        hint: "两处规矩：①AI 两个字要用 `**AI**` 包起来才会变青加粗，单写 AI 是黑字；②要换行用 `<br>`，不要用 Markdown，也不要真按回车。"
+                      - name: me
+                        label: 我的名字在这一格
+                        widget: boolean
+                        required: false
+                        hint: "打开后这格左边会变成一条红竖条、牌名变深红。全屏只允许两格：总经理、招聘部。"
                       - name: variant
-                        label: 单元格描边
+                        label: 单元格描边（已停用）
                         widget: select
                         options: [biz, hr]
                         required: false
-                        hint: "biz = 红框（业务组那六格），hr = 招聘部专用。留空 = 普通细边。"
+                        hint: "v2 起这个字段不再影响任何颜色，改用上面的「我的名字在这一格」。留着只是为不丢旧数据。"
           - name: staff
             label: 员工名单
             widget: object

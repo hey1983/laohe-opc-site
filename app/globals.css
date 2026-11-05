@@ -1,25 +1,31 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   首页长图 v3 · 样式系统
+   首页 · 视觉层 v2「Risograph 双色印刷」
    ----------------------------------------------------------------------------
-   唯一视觉基准：_布局图/首页长图v3.html（1440 宽 · 8 屏 + 页脚）
-   数值来源：docs/design-tokens-spacing.md
-     §1 栅格：1440 / 页边距 64 / 内容 1312 / 12 栏 / gutter 32 / 列宽 80
-     §2 间距：4·8·12·16·24·32·48·64·96·128 十档，表外无值
-     §3 字号：11 档 + 行高 5 档
-     §5 逐屏修正（本文件已全部落地，见各节注释）
+   唯一视觉基准：_UI升级/v2/red-b.html（自包含单文件，字体在同目录 fonts/）
+   说明文档：docs/design-upgrade-v2.md
+
+   布局一个数没动：
+     画布 1440 / 页边距 64 / 内容 1312 / 12 栏 / gutter 32 / 列宽 80
+     间距只用 4·8·12·16·24·32·48·64·96·128
+     八屏结构、每屏格子划分、元素坐标（首屏 264/400/554/608/692）照旧
+   动的只有视觉层：
+     色阶（5 纸 + 4 墨 + 双色） / 字号阶梯 / 卡片分级 / 屏间节奏
 
    三条纪律：
-   1. 色值 / 间距 / 字号只允许出现在下面这个 :root 里，其余规则一律引用变量。
-   2. 屏高不写死：上 96 + 内容高 + 下 96。只有首屏（900）和页脚（128）是定值，
-      因为首屏的内容是绝对定位的，页脚是单行。
-   3. 桌面（≥1024）还原 v3 的绝对定位；窄屏（<1024）整页退回单列流式。
-      同一套 DOM，不复制结构 —— 复制结构就意味着两份内容会漂移。
+   1. 色值只出现在 :root，其余规则一律引用变量。
+   2. 红色只有两种用法：装帧面积（首屏红带 / 屏 6 满版）+ 老何的手印（两枚印章、
+      屏 2 上写着他名字的两格）。除此之外全站无红。
+   3. 青色只有一个含义：机器在干。除此之外不用青。
+
+   ⚠️ 类名与视觉稿的对应（视觉稿内部命名是反的，这里纠正了，别按视觉稿的类名找）：
+      视觉稿 .screen--ink（红底，屏 6） → 本文件 .screen--red
+      视觉稿 .screen--red（墨底，屏 8） → 本文件 .screen--ink
    ========================================================================== */
 
 :root {
-  /* ---- 间距十档（封闭表，§2.2） ---- */
+  /* ---- 间距十档（封闭表，不动） ---- */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -31,77 +37,88 @@
   --sp-9: 96px;
   --sp-10: 128px;
 
-  /* ---- 栅格（§1.1） ---- */
+  /* ---- 栅格（不动） ---- */
   --page-w: 1440px;
-  --pad: var(--sp-8); /* 页边距 64：全站唯一左基线 */
-  --gutter: var(--sp-6); /* 槽宽 32 */
+  --pad: var(--sp-8);
+  --gutter: var(--sp-6);
 
-  /* ---- 颜色 ---- */
-  --bg: #fafaf8;
-  --surface: #fffdfc;
-  --surface-2: #f2f2ee;
-  --surface-3: #e2e2dd;
-  --surface-band: #f6f6f3;
-  --surface-foot: #f0f0ec;
-  --surface-info: #f4f6fc;
-  --ph: #edede8;
+  /* ---- 纸阶：5 档，相邻 ΔL* 4.5 / 5.8 / 7.2 / 9.9 ----
+     上一版三档纸的 ΔL* 只有 1.2 / 2.6，低于人眼分辨「两个面」的阈值（约 3），
+     所以看上去是一片糊，只能靠 1px 灰线硬撑边界。这一版每档 ≥ 4.5。 */
+  --p0: #fffdf6; /* 卡面 · 浮起（比页面底亮 4.5） */
+  --p1: #f5f0df; /* 页面底色 · 纸 */
+  --p2: #e9dfc6; /* 沉一级：通栏带 / 档案区 / 次卡 */
+  --p3: #d7cba8; /* 沉两级：占位块 / 表头 / 二维码框 */
+  --p4: #bfaf88; /* 结构件：粗线 / 虚线空缺格 / 图例方块 */
 
-  --line: #d8d8d3;
-  --line-2: #e4e4df;
-  --line-3: #c8c8c3;
+  /* ---- 墨阶：4 档，ΔL* 16.3 / 14.5 / 6.3 ----
+     压 --p1 的对比度：16.42 / 10.88 / 6.50 / 5.15，全部 ≥ 4.5。
+     ⚠️ --k4 压 --p2 只有 4.43:1，不达标 —— 沉底屏里的小字一律用 --k3。 */
+  --k1: #14120c; /* 标题 / 正文主色 */
+  --k2: #38342a; /* 次级正文 */
+  --k3: #5b5546; /* 辅助文字（6.50:1） */
+  --k4: #6b6453; /* 最弱一档（5.15:1，只许压 p0/p1，且 ≥12px 或等宽） */
 
-  --ink: #141414;
-  --ink-2: #3a3a36;
-  --ink-3: #4a4a46;
-  --ink-4: #5a5a56;
-  --ink-5: #6a6a66;
-  --ink-6: #7a7a75;
-  --ink-7: #8a8a85;
-  --ink-8: #9a9a95;
-  --ink-9: #b4b4af;
-  --ink-ph: #c4c4bf;
-  --on-ink: #fafaf8;
+  /* ---- 线 ---- */
+  --line: #c9ba96;
+  --line-2: #dfd3b7;
 
+  /* ---- 双色：红 = 装帧与手印，青 = 机器 ---- */
   --red: #c8102e;
-  --blue: #0033a0;
-  --white: #ffffff;
+  --red-deep: #9c0c23;
+  --teal: #1e6b58;
+  --teal-b: #45d6a6; /* 只在深底上用 */
 
-  /* ---- 字号阶梯（§3.2） ----
-     v3 里的 12.5 / 11.5 / 15 / 25 按 §3.4 归到就近档，差 0.5–1px 肉眼不可见，
-     但编码时少记四个数。86 / 80 / 64 / 48 是承重值，一位不动。 */
-  --fs-d1: 86px; /* 竖排主句 */
-  --fs-lat: 80px; /* 竖排里的拉丁 */
-  --fs-d2: 64px; /* 金句 */
-  --fs-num: 48px; /* 案例大数字 */
-  --fs-h2: 40px; /* 屏标题 */
-  --fs-h3: 24px; /* 卡标题 / 内容流标题 / 价格 */
-  --fs-h4: 19px; /* 条目标题 / FAQ / 二维码卡 */
-  --fs-nm: 20px; /* 首屏署名 */
-  --fs-logo: 19px; /* 导航字标 */
-  --fs-mark: 10px; /* 字标后的 OPC */
-  --fs-b1: 16px; /* 正文 */
-  --fs-b2: 14px; /* 小正文 / 按钮 / 「更多」 */
-  --fs-b3: 12px; /* 辅助 */
-  --fs-c1: 11px; /* 标注 */
-  --fs-c2: 9.5px; /* 编号 */
-  --fs-seal-s: 17px; /* 首屏小印章 */
-  --fs-seal-l: 27px; /* 金句大印章 */
+  /* ---- 反白 ---- */
+  --on-ink: #f5f0df;
+  --on-ink-2: #a99f88; /* 墨底次级文字，压 --k1 = 7.13:1 */
+  --on-ink-3: #8c8471; /* 墨底最弱一档，压 --k1 = 5.04:1（页脚未启用的社交项） */
+  --on-red: #fff6e7;
 
-  /* ---- 按钮：全站唯一规格，高 48（§2.4） ---- */
-  --btn-h: 48px;
+  /* ---- 字号阶梯 v2 ----
+     底端一个数没降：正文 16 / 小正文 14 / 辅助 13 / 中文地板 12。
+     拉开的是顶端：红带 24→60、屏标题 40→56、案例数字 48→88、价格 24→44、金句 64→80。 */
+  --fs-h1: 88px; /* 竖排主张（原 86）：88 是这一格的上限，再大就压到 top 608 的印章 */
+  --fs-lat: 80px; /* 竖排里的 AI（按住不放大，避免撑破右栏） */
+  --fs-band: 60px; /* 首屏红带主句（原 24）：一行文字的上限，写 64 会折行 */
+  --fs-d2: 80px; /* 金句（原 64）：88 折三行，80 是这一行的上限 */
+  --fs-num: 88px; /* 案例大数字 · 主卡（原 48） */
+  --fs-num-2: 56px; /* 案例数字 · 次卡（原 48） */
+  --fs-h2: 56px; /* 屏标题（原 40） */
+  --fs-h3: 30px; /* 卡标题 / 内容流标题（原 24） */
+  --fs-h4: 22px; /* FAQ 问句 / 二维码卡标题（原 19） */
+  --fs-price: 44px; /* 价格（原 24） */
+  --fs-nm: 24px; /* 署名（原 20） */
+  --fs-logo: 24px; /* 字标（原 19） */
+  --fs-mark: 11px; /* 字标后的 OPC（原 10） */
+  --fs-b1: 16px; /* 正文（地板，不降） */
+  --fs-b2: 14px; /* 小正文 / 按钮 */
+  --fs-b3: 13px; /* 辅助（原 12） */
+  --fs-c1: 12px; /* 标注 · 中文地板（原 11） */
+  --fs-c2: 11px; /* 编号 · 仅等宽数字与拉丁（原 9.5）；当前无引用，唯一用户 .card__head 已抬到 --fs-c1 */
+  --fs-chap: 12px; /* 章节号 */
+  --fs-seal-s: 20px; /* 首屏印章（原 17） */
+  --fs-seal-l: 32px; /* 金句印章（原 27） */
 
-  /* ---- 首屏竖排的几处光学修正（v3 原值，刻意不在刻度上） ---- */
-  --brk-pad: var(--sp-1); /* 「一套」双框的左右留白（v3 是 5，收到 4） */
-  --brk-gap: var(--sp-1); /* 双框上下的让位（v3 是 3，收到 4） */
+  /* ---- 按钮：全站唯一规格，高 56（原 48，命中区一起变大） ---- */
+  --btn-h: 56px;
+
+  /* ---- 首屏光学修正（刻度外的既有值，刻意不动） ---- */
+  --brk-pad: var(--sp-1);
+  --brk-gap: var(--sp-1);
   --vcol-right-a: 96px;
   --vcol-right-b: 224px;
   --smv-right: 376px;
   --rule-h: 536px;
 
-  /* ---- 字体族（§3.5）：显示层挂宋体文件，不再 fallback 到系统 sans ---- */
-  --font-serif: var(--font-song), "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
-  --font-sans: var(--font-noto), "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", sans-serif;
-  --font-mono: Consolas, "Courier New", monospace;
+  /* ---- 字体族 ----
+     显示层挂自托管宋体文件（与视觉稿 fonts/song-heavy.woff2 是同一个文件，md5 一致），
+     正文挂 Noto Sans SC 子集 —— 系统栈里的「微软雅黑」在 Mac / Android 上不存在。 */
+  --font-serif: var(--font-song), "Source Han Serif SC", "Noto Serif SC", "Songti SC", SimSun,
+    serif;
+  --font-sans: var(--font-noto), "Microsoft YaHei", "PingFang SC", "Source Han Sans SC",
+    sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Cascadia Mono", ui-monospace, "Courier New", monospace;
 }
 
 /* ============================================================================
@@ -110,13 +127,13 @@
 
 @layer base {
   html {
-    background: var(--bg);
+    background: var(--p1);
     -webkit-text-size-adjust: 100%;
   }
 
   body {
-    background: var(--bg);
-    color: var(--ink);
+    background: var(--p1);
+    color: var(--k1);
     font-family: var(--font-sans);
     font-size: var(--fs-b1);
     line-height: 1.75;
@@ -129,15 +146,20 @@
     text-decoration: none;
   }
 
-  /* 焦点态：只在键盘导航时出现。2px 红框 + 3px 让位，红底块上也看得见 */
+  ul {
+    list-style: none;
+  }
+
+  /* 焦点态：2px 青描边 + 3px 让位。青在纸 / 墨 / 红三种底上都看得见。
+     不许 outline:none —— 键盘用户靠它认路。 */
   :focus-visible {
-    outline: 2px solid var(--red);
+    outline: 2px solid var(--teal);
     outline-offset: 3px;
   }
 
   ::selection {
     background: var(--red);
-    color: var(--white);
+    color: var(--on-red);
   }
 
   /* 页内锚点跳转时留出呼吸位 */
@@ -147,17 +169,24 @@
 }
 
 /* ============================================================================
-   全局框架
+   全局框架 + 屏间节奏
    ========================================================================== */
 
 @layer components {
+  /* 等宽数字：所有「数字要能对齐」的地方都挂这个 */
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+
   .skip-link {
     position: absolute;
     left: var(--sp-4);
     top: calc(var(--sp-4) * -8);
     z-index: 100;
     padding: var(--sp-2) var(--sp-4);
-    background: var(--ink);
+    background: var(--k1);
     color: var(--on-ink);
     font-size: var(--fs-b2);
   }
@@ -165,42 +194,105 @@
     top: var(--sp-4);
   }
 
-  /* 定稿宽 1440，不做 fluid 铺满（§1.1）；更宽的屏左右留白同色，看不出边界 */
   .page {
     position: relative;
     max-width: var(--page-w);
     margin-inline: auto;
-    background: var(--bg);
+    background: var(--p1);
+    /* 章号从 02 起：封面（首屏）不编页码 */
+    counter-reset: chap 1;
+  }
+  /* 版口天头：一条 3px 墨线，印刷品的裁切边。绝对定位，不占布局 */
+  .page::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 3px;
+    background: var(--k1);
   }
 
   .screen {
     position: relative;
     border-bottom: 1px solid var(--line);
   }
+  /* 沉一档：屏 2（系统）、屏 5（档案） */
+  .screen--sunk {
+    background: var(--p2);
+  }
+  /* 满版红：屏 6（收银台）。三张卡全部翻成纸色，窗口不能还是红的 */
+  .screen--red {
+    background: var(--red);
+    color: #fff;
+    border-bottom-color: var(--red);
+    --on-ink: #fffdf6;
+    --on-ink-2: rgba(255, 255, 255, 0.92);
+  }
+  /* 满版墨：屏 8（封底）。一句话收尾，然后直接进墨色页脚 */
+  .screen--ink {
+    background: var(--k1);
+    color: var(--on-red);
+    border-bottom: 1px solid var(--k1);
+  }
 
-  /* 屏内节奏：上下 96、左右 64（§2.1 L3） */
+  /* 屏内节奏：上下 96、左右 64 */
   .wrap {
     display: flex;
     flex-direction: column;
     padding: var(--sp-9) var(--pad);
   }
 
-  /* 屏标题区：标题 → 48 → 内容（§2.1 L2） */
+  /* 屏标题区：章号 → 56px 宋体 → 16px 说明，三件套 48 后接内容 */
   .cap {
     margin-bottom: var(--sp-7);
+  }
+  /* 章号 02–08：纯 CSS 计数器，DOM 不加节点 */
+  .cap::before {
+    counter-increment: chap;
+    content: "0" counter(chap);
+    display: block;
+    height: var(--fs-chap);
+    margin-bottom: var(--sp-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-chap);
+    line-height: 1;
+    letter-spacing: 0.28em;
+    color: var(--k3);
+    background-image: linear-gradient(var(--line), var(--line));
+    background-repeat: no-repeat;
+    background-size: 96px 1px;
+    background-position: 64px 50%;
+    padding-left: 64px;
   }
   .cap h2 {
     font-family: var(--font-serif);
     font-size: var(--fs-h2);
-    font-weight: 700;
-    line-height: 1.25;
-    letter-spacing: 0;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--k1);
   }
   .cap p {
     margin-top: var(--sp-4);
+    max-width: 44em;
     font-size: var(--fs-b1);
     line-height: 1.75;
-    color: var(--ink-3);
+    color: var(--k3);
+  }
+  .screen--red .cap::before {
+    /* 章号 06 也是文字：0.55 白压红只有 2.55:1，连大字门槛都不到。提到满值 5.49:1。
+       那根 96px 的装饰线留在 0.35 —— 它是线不是字，不参与文字对比度。 */
+    color: var(--on-red);
+    background-image: linear-gradient(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.35));
+  }
+  .screen--red .cap h2 {
+    color: #fff;
+  }
+  .screen--red .cap p {
+    /* 原来是 82% 白压红 = 4.08:1，低于正文 4.5 的底线。
+       满值 --on-red 压 #C8102E = 5.49:1（design-upgrade-v2 §1.4 说了本版取消这个破例）。 */
+    color: var(--on-red);
   }
 
   /* 「全部 N 个 →」：次级动作，左齐 + 下划线 */
@@ -208,17 +300,31 @@
     align-self: flex-start;
     margin-top: var(--sp-6);
     padding-bottom: var(--sp-1);
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--k1);
+    font-family: var(--font-mono);
     font-size: var(--fs-b2);
     line-height: 1.35;
+    letter-spacing: 0.02em;
   }
   .more:hover {
-    color: var(--red);
-    border-color: var(--red);
+    color: var(--red-deep);
+    border-color: var(--red-deep);
+  }
+  .screen--red .more {
+    border-color: #fff;
+    color: #fff;
+  }
+  .screen--red .more:hover {
+    /* hover 不再靠 opacity 压暗（0.75 白压红只有 3.8:1，掉到正文线以下）。
+       改用「下划线加粗」表示可点：1px + 4 内边距 = 5，换成 3px + 2 内边距 = 5，
+       盒高一分不变，鼠标划过零跳动。 */
+    color: #fff;
+    border-color: #fff;
+    border-bottom-width: 3px;
+    padding-bottom: 2px;
   }
 
-  /* 12 栏栅格：1312 下每栏 80，span4 = 416、span8 = 864 —— 与 v3 的固定宽完全等价，
-     但换成 1fr 之后 1024–1439 之间不会溢出错行。 */
+  /* 12 栏栅格：1312 下每栏 80，span4 = 416、span8 = 864 */
   .g12 {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -242,34 +348,35 @@
     gap: var(--gutter);
   }
 
-  /* 全站唯一按钮规格：显式 height，不靠 padding 累加 —— 累加会差 1px */
+  /* 全站唯一按钮规格：显式 height，不靠 padding 累加 */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     height: var(--btn-h);
     padding-inline: var(--sp-6);
-    border: 1px solid var(--ink);
-    background: var(--ink);
+    border: 1px solid var(--k1);
+    background: var(--k1);
     color: var(--on-ink);
     font-size: var(--fs-b2);
     line-height: 1.3;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     white-space: nowrap;
+    transition: background 0.12s linear;
   }
   .btn:hover {
-    background: var(--ink-2);
-    border-color: var(--ink-2);
+    background: var(--red);
+    border-color: var(--red);
   }
 
   .tlink {
     padding-bottom: var(--sp-1);
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--k1);
   }
 }
 
 /* ============================================================================
-   导航（全站共用：桌面浮在首屏上方，窄屏回到文档流）
+   导航（top 32，不动）
    ========================================================================== */
 
 @layer components {
@@ -287,40 +394,61 @@
   .nav__brand {
     font-family: var(--font-serif);
     font-size: var(--fs-logo);
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    line-height: 1;
   }
   .nav__mark {
     margin-left: var(--sp-2);
     font-style: normal;
+    font-family: var(--font-mono);
     font-size: var(--fs-mark);
-    letter-spacing: 0.24em;
-    color: var(--ink-7);
+    letter-spacing: 0.28em;
+    color: var(--k3);
   }
   .nav__list {
     display: flex;
     gap: var(--sp-6);
     font-size: var(--fs-b3);
-    color: var(--ink-3);
+    color: var(--k2);
   }
   .nav__list a {
+    /* 视觉稿里 <a> 是 .nav__list 的直接 flex 子项，padding+border 计入行盒（38+28）。
+       本站的 <ul>/<li> 是为了无障碍保留的语义结构，多了一层 li —— 把 a 变成块级，
+       让它的 padding-bottom + border 重新计入高度，几何才和视觉稿逐像素一致。 */
+    display: block;
     padding-bottom: var(--sp-1);
     border-bottom: 1px solid transparent;
   }
   .nav__list a:hover {
-    color: var(--ink);
-    border-color: var(--ink);
+    color: var(--k1);
+    border-color: var(--k1);
   }
 }
 
 /* ============================================================================
-   屏 1 · 首屏（桌面绝对定位，坐标逐个照抄 v3）
+   屏 1 · 首屏（坐标全部照旧：nav 32 / who 264 / facts 400 / btns 554 /
+   seal right 64 top 608 / archbar 692 / 竖线 right 64 top 64 高 536）
    ========================================================================== */
 
 @layer components {
   .hero {
     height: 900px;
     overflow: hidden;
+    border-bottom: 0;
+  }
+  /* 红带：top 692 起铺到屏底（1440×208），连左右 64 的页边距一起染红。
+     只上色，不动任何元素位置 —— 最容易做错的是「给红带留出页边距」，
+     那就成了一个 banner，不是印刷品的封面色带。 */
+  .hero::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 692px;
+    bottom: 0;
+    background: var(--red);
+    z-index: 0;
   }
 
   /* 身份块：头像 + 名字 + 两行说明 */
@@ -331,63 +459,76 @@
     display: flex;
     align-items: center;
     gap: var(--sp-4);
+    z-index: 1;
   }
   .who__name {
     font-family: var(--font-serif);
     font-size: var(--fs-nm);
-    font-weight: 700;
-    line-height: 1.2;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: 0.06em;
   }
   .who__desc {
     margin-top: var(--sp-2);
-    font-size: var(--fs-b3);
-    line-height: 1.7;
-    letter-spacing: 0.03em;
-    color: var(--ink-5);
+    font-family: var(--font-mono);
+    /* 中文一律 ≥12px（--fs-c1）。本类里是「内容 / 产品 / 年」这种中文词，
+       和其他 8 处标注类一起从 --fs-c2 抬上来，不留例外。 */
+    font-size: var(--fs-c1);
+    line-height: 1.75;
+    letter-spacing: 0.08em;
+    color: var(--k3);
   }
 
-  /* 头像是设计源里的灰人形剪影（不是照片），两处尺寸：身份 88 / 引用 64 */
+  /* 人像位：站上没有可用人像 → 一块墨，反白一个字。
+     这是印章式的「人」，不是假照片，也不是灰色人形剪影。 */
   .avatar {
     display: flex;
     align-items: center;
     justify-content: center;
     flex: 0 0 auto;
     overflow: hidden;
-    border: 1px solid var(--line-3);
-    border-radius: 50%;
-    background: var(--ph);
+    background: var(--k1);
+    color: var(--on-ink);
+    font-family: var(--font-serif);
+    font-weight: 900;
+    line-height: 1;
   }
-  .avatar svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-  /* 剪影填色走变量：组件里不出现任何色值 */
-  .avatar svg circle,
-  .avatar svg path {
-    fill: var(--ink-ph);
-  }
+  /* 88 那枚带三道内描边（墨 / 纸 / 墨），做成印章的边框感 */
   .avatar--88 {
     width: 88px;
     height: 88px;
+    font-size: 46px;
+    box-shadow:
+      inset 0 0 0 1px var(--k1),
+      inset 0 0 0 5px var(--on-ink),
+      inset 0 0 0 6px var(--k1);
   }
   .avatar--64 {
     width: 64px;
     height: 64px;
+    font-size: 34px;
+  }
+  /* 64 那枚压在墨底（屏 8 封底）上时，只有「何」一个字悬着，没有框就像漏印。
+     补一道 1px 内描边。用 inset 阴影不用 border —— border 占布局，会把字推 1px，
+     这个工程在屏 2 踩过一次（docs/design-tokens-spacing.md §4.4）。
+     88 那枚自带三道描边（墨/纸/墨），不需要这条，所以只挂在 64 上。 */
+  .screen--ink .avatar--64 {
+    box-shadow: inset 0 0 0 1px var(--on-ink);
   }
 
-  /* 右侧那根 1px 结构线：高 536，与竖排字底齐（§4.5） */
+  /* 右侧那根 1px 结构线：高 536，与竖排字底齐 */
   .hero__rule {
     position: absolute;
     right: var(--pad);
     top: var(--sp-8);
     width: 1px;
     height: var(--rule-h);
-    background: var(--ink);
-    opacity: 0.3;
+    background: var(--k1);
+    opacity: 0.28;
+    z-index: 1;
   }
 
-  /* 竖排大字：一个字符一个 flex 子项，不用 writing-mode（会溢出重叠） */
+  /* 竖排主张：一列一字，不用 writing-mode（flex 里控不住列高，会溢出） */
   .vcol {
     position: absolute;
     top: var(--sp-8);
@@ -395,9 +536,11 @@
     flex-direction: column;
     align-items: center;
     font-family: var(--font-serif);
-    font-size: var(--fs-d1);
+    font-size: var(--fs-h1);
     font-weight: 900;
     line-height: 1.02;
+    letter-spacing: 0.02em;
+    z-index: 1;
   }
   .vcol--a {
     right: var(--vcol-right-a);
@@ -408,22 +551,22 @@
   .vcol__ch {
     display: block;
   }
-  /* 「一套」外面的双框：竖排画左右两条，横排画上下两条 */
+  /* 「一套」外面的双框：竖排画左右两条，横排（窄屏）画上下两条 */
   .vcol__brk {
     display: flex;
     flex-direction: column;
     align-items: center;
     margin: var(--brk-gap) 0;
     padding: 0 var(--brk-pad);
-    border-left: 1px solid var(--ink);
-    border-right: 1px solid var(--ink);
+    border-left: 1px solid var(--k1);
+    border-right: 1px solid var(--k1);
   }
   .vcol__lat {
-    font-family: "Helvetica Neue", Arial, sans-serif;
+    font-family: var(--font-mono);
     font-size: var(--fs-lat);
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.1;
-    letter-spacing: 0.03em;
+    letter-spacing: -0.02em;
   }
 
   /* 竖排小字：主句左边那一列 */
@@ -437,33 +580,64 @@
     font-family: var(--font-serif);
     font-size: var(--fs-b2);
     line-height: 2.2;
-    letter-spacing: 0.1em;
-    color: var(--ink-3);
+    letter-spacing: 0.14em;
+    color: var(--k3);
+    z-index: 1;
   }
   .smv span {
     display: block;
   }
 
-  /* 数据卡：三条「数字 + 截止日」，右列右对齐（§4.3 破例 2） */
+  /* 数据卡：浮起（p0 白面 + 1px 墨边，没有阴影、没有圆角）。
+     三段：数字 / 文字 / 截止日，数字下重手 22px 等宽。 */
   .facts {
     position: absolute;
     left: var(--pad);
     top: 400px;
     width: 520px;
-    padding: var(--sp-4);
-    border: 1px solid var(--line);
-    background: var(--surface);
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--k1);
+    background: var(--p0);
+    z-index: 1;
   }
   .facts li {
     display: flex;
-    justify-content: space-between;
-    gap: var(--sp-4);
+    align-items: baseline;
+    gap: var(--sp-3);
+    padding: var(--sp-2) 0;
+    border-top: 1px solid var(--line-2);
     font-size: var(--fs-b3);
-    line-height: 2;
-    color: var(--ink-2);
+    line-height: 1.5;
+    color: var(--k2);
   }
-  .facts li span:last-child {
-    color: var(--ink-7);
+  .facts li:first-child {
+    border-top: 0;
+  }
+  .facts .n {
+    flex: 0 0 auto;
+    min-width: 44px;
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--k1);
+  }
+  .facts .t {
+    flex: 1;
+    min-width: 0;
+  }
+  .facts .note {
+    flex: 0 0 auto;
+    font-family: var(--font-mono);
+    /* 「截至 2026-04」含中文，抬到中文地板 12px */
+    font-size: var(--fs-c1);
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    color: var(--k4);
+    /* 窄屏上 note 会被挤到下一位才放下，flex-shrink 又允许它缩到内容宽以内，
+       「截至 2026-04」就会断在「-」后面。截止日不是一个可以折的词，禁止折行。
+       桌面本来就一行放得下，这条不影响桌面几何。 */
     white-space: nowrap;
   }
 
@@ -474,19 +648,20 @@
     display: flex;
     align-items: center;
     gap: var(--sp-5);
+    z-index: 1;
   }
   .btns__link {
     padding-bottom: var(--sp-1);
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--k1);
     font-size: var(--fs-b3);
     line-height: 1.35;
   }
   .btns__link:hover {
-    color: var(--red);
-    border-color: var(--red);
+    color: var(--red-deep);
+    border-color: var(--red-deep);
   }
 
-  /* 红印章：竖排两字 */
+  /* 红印章：全站唯一的小面积红，因为它是手印 */
   .seal {
     position: absolute;
     right: var(--pad);
@@ -494,35 +669,38 @@
     display: flex;
     align-items: center;
     gap: var(--sp-4);
+    z-index: 1;
   }
   .seal__mark {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 52px;
+    width: 52px;
+    height: 72px;
     background: var(--red);
-    color: var(--white);
+    color: var(--on-red);
     font-family: var(--font-serif);
     font-size: var(--fs-seal-s);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-weight: 900;
+    letter-spacing: 0.08em;
     writing-mode: vertical-rl;
   }
   .seal__text {
     font-size: var(--fs-b3);
-    line-height: 1.85;
-    color: var(--ink-2);
+    line-height: 1.8;
+    color: var(--k2);
   }
 
-  /* 首屏底部架构条 */
+  /* 首屏底带：红底反白，屏标题级字号。
+     这一屏的记忆点在「10 个部门，1 个人，9 个 AI 在值班」这一句上（24 → 60px）。 */
   .archbar {
     position: absolute;
     left: var(--pad);
     right: var(--pad);
     top: 692px;
+    z-index: 1;
     padding-top: var(--sp-4);
-    border-top: 1px solid var(--ink);
+    border-top: 1px solid rgba(255, 246, 231, 0.4);
   }
   .archbar__row {
     display: flex;
@@ -535,52 +713,75 @@
   }
   .archbar__title {
     font-family: var(--font-serif);
-    font-size: var(--fs-h3);
-    font-weight: 700;
-    line-height: 1.25;
+    font-size: var(--fs-band);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--on-red);
   }
+  /* 数字换等宽 + 一条 6px 的下划粗线，像印刷品的强调 */
   .archbar__title em {
     font-style: normal;
-    color: var(--red);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 1.06em;
+    letter-spacing: -0.03em;
+    padding: 0 0.04em;
+    border-bottom: 6px solid rgba(255, 246, 231, 0.55);
   }
   .archbar__meta {
     display: flex;
     align-items: baseline;
     gap: var(--sp-5);
+    flex: 0 0 auto;
   }
   .archbar__date {
-    font-size: var(--fs-c2);
+    font-family: var(--font-mono);
+    /* 「截至 2026-04」含中文，抬到中文地板 12px */
+    font-size: var(--fs-c1);
     line-height: 1.5;
-    letter-spacing: 0.1em;
-    color: var(--ink-7);
+    letter-spacing: 0.12em;
+    /* 原本压 0.78 透明度 = 3.75:1，不够。红底上的小字一律满值（5.49:1）。
+       去掉 opacity 不动布局，所以首屏 900 不会跟着变。 */
+    color: var(--on-red);
   }
   .archbar__link {
     padding-bottom: var(--sp-1);
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--on-red);
+    font-family: var(--font-mono);
     font-size: var(--fs-b3);
     line-height: 1.35;
+    color: var(--on-red);
   }
   .archbar__deps {
+    font-family: var(--font-mono);
     font-size: var(--fs-b3);
-    letter-spacing: 0.06em;
-    color: var(--ink-2);
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    /* 0.9 压红 = 4.64:1，是「刚过线」，字号一降就掉出去。红底不留这条缝，走满值。 */
+    color: var(--on-red);
   }
   .archbar__aside {
     font-size: var(--fs-b3);
+    line-height: 1.6;
     letter-spacing: 0.02em;
-    color: var(--red);
+    color: var(--on-red);
     white-space: nowrap;
+    border-bottom: 1px solid rgba(255, 246, 231, 0.55);
+    padding-bottom: 2px;
   }
   .archbar__foot {
     margin-top: var(--sp-4);
     font-size: var(--fs-c1);
     line-height: 1.5;
-    color: var(--ink-7);
+    letter-spacing: 0.02em;
+    /* 0.72 压红 = 3.22:1，是全站最差的一处小字。满值后 5.49:1。 */
+    color: var(--on-red);
   }
 }
 
 /* ============================================================================
-   屏 2 · OPC 架构
+   屏 2 · OPC 架构（双色语义：红 = 我的名字在这儿，青 = 机器在干）
    ========================================================================== */
 
 @layer components {
@@ -590,13 +791,24 @@
   .sect:last-of-type {
     margin-bottom: 0;
   }
+  /* 组名 + 一条通栏栏线（把一屏内的四组切成四条台账） */
   .sect__label {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
     margin-bottom: var(--sp-2);
-    font-size: var(--fs-c2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-c1);
     font-weight: 700;
     line-height: 1.25;
-    letter-spacing: 0.16em;
-    color: var(--ink-8);
+    letter-spacing: 0.22em;
+    color: var(--k2);
+  }
+  .sect__label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
   }
 
   /* 4 栏（常规公司要招的人） vs 8 栏（谁在干） */
@@ -620,76 +832,75 @@
     gap: var(--sp-4);
   }
 
+  /* 左列 = 空缺：虚线框、无底、浅色字。
+     语义是「常规公司要招的人，我这里空着」—— 所以它必须看起来像还没填上。 */
   .cell {
     flex: 1;
     display: flex;
     align-items: center;
     padding: var(--sp-3) var(--sp-4);
-    border: 1px solid var(--line);
-    background: var(--surface-2);
+    border: 1px dashed var(--p4);
+    background: transparent;
   }
   .cell__name {
     font-family: var(--font-serif);
-    font-size: var(--fs-b1);
-    font-weight: 700;
+    font-size: var(--fs-b3);
+    font-weight: 900;
     line-height: 1.3;
-    color: var(--ink-5);
+    color: var(--k3);
   }
+  /* 总经理那格例外：这一个人在，所以是实线 + 淡底 + 深字 */
   .cell--strong {
-    background: var(--surface-3);
-    border-color: var(--line-3);
+    border-style: solid;
+    border-color: var(--k4);
+    background: rgba(191, 175, 136, 0.22);
   }
   .cell--strong .cell__name {
-    color: var(--ink);
+    color: var(--k2);
   }
 
-  /* 强调格：border 恒 1px，2px 的视觉重量用 inset 阴影叠 ——
-     同组 border 宽度不一致会让内文左缘在 538/539/540 之间抖（§4.4） */
+  /* 右列 = 已填上：白面 + 左边一条 3px 状态条。
+     状态条的宽度走 inset 阴影，不占布局 —— border 会推内容、让同组内文左缘抖 1px。 */
   .rc {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: var(--sp-3) var(--sp-4);
-    border: 1px solid var(--ink);
-    background: var(--surface);
+    padding: var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 4px);
+    border: 1px solid var(--k1);
+    background: var(--p0);
+    box-shadow: inset 3px 0 0 var(--teal);
   }
   .rc__name {
     font-family: var(--font-serif);
-    font-size: var(--fs-b1);
-    font-weight: 700;
+    font-size: var(--fs-b3);
+    font-weight: 900;
     line-height: 1.25;
+    color: var(--k1);
   }
   .rc__who {
     margin-top: var(--sp-2);
     font-size: var(--fs-c1);
-    line-height: 1.5;
-    color: var(--ink-5);
+    line-height: 1.55;
+    color: var(--k3);
   }
   .rc__who b {
     font-weight: 700;
-    color: var(--red);
+    color: var(--teal);
   }
-  .rc--biz {
-    border-color: var(--red);
-    box-shadow: inset 0 0 0 1px var(--red);
+  /* 红 = 老何的名字在这一格。全屏只有两处（总经理、招聘部）。 */
+  .rc--me {
+    box-shadow: inset 3px 0 0 var(--red);
   }
-  .rc--biz .rc__name {
-    color: var(--red);
-  }
-  .rc--hr {
-    border-color: var(--blue);
-    background: var(--surface-info);
-    box-shadow: inset 0 0 0 1px var(--blue);
-  }
-  .rc--hr .rc__name {
-    color: var(--blue);
+  .rc--me .rc__name {
+    color: var(--red-deep);
   }
 
-  /* 员工名单：5 列 1fr（227.2 允许小数，§1.5） */
+  /* 员工名单：机器岗，全等宽，像台账不像标签云 */
   .staff {
-    border: 1px solid var(--ink);
-    background: var(--surface);
+    border: 1px solid var(--k1);
+    background: var(--p0);
   }
   .staff__head {
     display: flex;
@@ -697,19 +908,21 @@
     justify-content: space-between;
     gap: var(--sp-4);
     padding: var(--sp-3) var(--sp-5);
-    border-bottom: 1px solid var(--line);
-    background: var(--surface-2);
+    border-bottom: 1px solid var(--k1);
+    background: var(--p3);
   }
   .staff__title {
     font-family: var(--font-serif);
     font-size: var(--fs-b1);
-    font-weight: 700;
+    font-weight: 900;
     line-height: 1.35;
   }
   .staff__note {
+    font-family: var(--font-mono);
     font-size: var(--fs-c1);
     line-height: 1.5;
-    color: var(--ink-7);
+    letter-spacing: 0.06em;
+    color: var(--k3);
   }
   .staff__body {
     display: grid;
@@ -724,16 +937,21 @@
   }
   .staff__key {
     margin-bottom: var(--sp-2);
-    font-size: var(--fs-c2);
+    font-family: var(--font-mono);
+    /* 12px 不是 11px：这一行是「推理 · 写稿岗」这种中文岗名，
+       中文地板 12px 是硬规则（design-upgrade-v2 §2.2），--fs-c2 只给纯数字/拉丁 */
+    font-size: var(--fs-c1);
     font-weight: 700;
     line-height: 1.5;
-    letter-spacing: 0.14em;
-    color: var(--red);
+    letter-spacing: 0.1em;
+    color: var(--teal);
   }
   .staff__members {
+    font-family: var(--font-mono);
     font-size: var(--fs-b3);
-    line-height: 1.75;
-    color: var(--ink-2);
+    line-height: 1.9;
+    letter-spacing: -0.01em;
+    color: var(--k2);
   }
 }
 
@@ -746,8 +964,8 @@
     display: flex;
     flex-direction: column;
     padding: var(--sp-5);
-    border: 1px solid var(--ink);
-    background: var(--surface);
+    border: 1px solid var(--k1);
+    background: var(--p0);
   }
   .card--tool {
     min-height: 400px;
@@ -755,25 +973,50 @@
   .card--case {
     min-height: 376px;
   }
+  /* 屏 3 不分主次：三个工具并列，硬分主次是撒谎。
+     改用「类型差」—— 能机器执行的那张给 8px 青顶条（tone: blue），两张资料给墨色。 */
+  .card--tool-teal {
+    box-shadow: inset 0 8px 0 var(--teal);
+  }
 
+  /* 卡头那行在这个工程里装的是两种东西：
+     屏 3 工具卡 → 一个 tag（.card__tag 自带 12px，不吃这条）
+     屏 4 作品卡 → 作品名「家居雷达 · 四平台」，中文
+     底座直接给中文地板 --fs-c1（12px），不留 11px 的底座 ——
+     现在这一行恰好没有裸中文，但底座留在组件层就是陷阱：下一轮谁往里塞一句中文，
+     它会静悄悄掉到 11px，不报错、不折行、也不违反任何断言。
+     抬字号不动行高：这一行的高度由 .no（28px）顶着，tag 的 line-height 是继承来的纯数字。 */
   .card__head {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
     gap: var(--sp-3);
-    font-size: var(--fs-c2);
+    font-size: var(--fs-c1);
     line-height: 1.25;
-    letter-spacing: 0.16em;
-    color: var(--ink-8);
+    color: var(--k3);
+  }
+  /* 卡片序号：9.5 → 28，这是屏 3 最显眼的一个跃升 */
+  .card__head .no {
+    font-family: var(--font-mono);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--k1);
   }
   .card__tag {
-    padding: var(--sp-1) var(--sp-2);
-    border: 1px solid var(--blue);
-    color: var(--blue);
+    padding: 3px var(--sp-2);
+    border: 1px solid var(--k1);
+    font-family: var(--font-mono);
+    /* 工具卡的 tag 是中文（「可执行」「半自动」），抬到中文地板 12px */
+    font-size: var(--fs-c1);
     letter-spacing: 0.1em;
+    color: var(--k1);
   }
-  .card__tag--red {
-    border-color: var(--red);
-    color: var(--red);
+  /* 青 tag 只给「机器可执行」那一类 */
+  .card__tag--teal {
+    border-color: var(--teal);
+    color: var(--teal);
   }
 
   .card__thumb {
@@ -782,53 +1025,66 @@
     justify-content: center;
     height: 152px;
     margin-top: var(--sp-4);
+    background: var(--p3);
     border: 1px solid var(--line);
-    background: var(--ph);
+    font-family: var(--font-mono);
+    /* 缩略图占位字是中文（「主视觉」），抬到中文地板 12px */
     font-size: var(--fs-c1);
-    letter-spacing: 0.12em;
-    color: var(--ink-8);
+    letter-spacing: 0.16em;
+    color: var(--k3);
   }
   .card__name {
     margin-top: var(--sp-4);
     font-family: var(--font-serif);
     font-size: var(--fs-h3);
-    font-weight: 700;
-    line-height: 1.3;
+    font-weight: 900;
+    line-height: 1.25;
+    letter-spacing: 0.01em;
   }
   .card__desc {
     margin-top: var(--sp-3);
     font-size: var(--fs-b3);
     line-height: 1.75;
-    color: var(--ink-4);
+    color: var(--k3);
   }
-  /* 一张卡里只允许这一个 margin-top:auto（§5.4） */
+  /* 一张卡里只允许这一个 margin-top:auto */
   .card__more {
     align-self: flex-start;
     margin-top: auto;
     padding-top: var(--sp-4);
     padding-bottom: var(--sp-1);
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--k1);
+    font-family: var(--font-mono);
     font-size: var(--fs-b2);
     line-height: 1.35;
   }
   .card:hover .card__more {
-    color: var(--red);
-    border-color: var(--red);
+    color: var(--red-deep);
+    border-color: var(--red-deep);
   }
 
+  /* 案例数字：主卡 88 / 次卡 56；单位后缀压到 .42em，让数字本身占满视觉 */
   .card__num {
     margin-top: var(--sp-4);
-    font-family: var(--font-serif);
+    font-family: var(--font-mono);
     font-size: var(--fs-num);
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    color: var(--k1);
+  }
+  .card__num small {
+    font-size: 0.42em;
+    letter-spacing: 0;
   }
   .card__sub {
     margin-top: var(--sp-2);
-    font-size: var(--fs-b3);
-    line-height: 1.25;
+    font-family: var(--font-mono);
+    /* 「四平台 · 周更」含中文，抬到中文地板 12px */
+    font-size: var(--fs-c1);
+    line-height: 1.4;
     letter-spacing: 0.04em;
-    color: var(--ink-7);
+    color: var(--k4);
   }
   .card__ph {
     display: flex;
@@ -836,11 +1092,35 @@
     justify-content: center;
     height: 136px;
     margin-top: var(--sp-4);
-    border: 1px dashed var(--line-3);
-    background: var(--ph);
+    border: 1px dashed var(--p4);
+    background: transparent;
+    font-family: var(--font-mono);
+    /* 占位字是中文（「截图待补」），抬到中文地板 12px */
     font-size: var(--fs-c1);
-    letter-spacing: 0.12em;
-    color: var(--ink-8);
+    letter-spacing: 0.16em;
+    color: var(--k4);
+  }
+  /* 屏 4 分级：主卡白面浮起 + 8px 墨顶条 + 88 数字；次卡沉到 p2 + 56 数字。
+     一眼分出先后，不靠「红边框提一下」——红色在本版已经升为装帧色。 */
+  .card--main {
+    background: var(--p0);
+    box-shadow: inset 0 8px 0 var(--k1);
+  }
+  .card--sub {
+    background: var(--p2);
+    border-color: var(--p4);
+  }
+  .card--sub .card__head .no {
+    color: var(--k2);
+  }
+  .card--sub .card__num {
+    font-size: var(--fs-num-2);
+  }
+  /* 沉面上 --k4 只有 4.43:1，不达标 —— 次卡的小字抬到 --k3（5.59:1）。
+     占位字 .card__ph 一样：它压在 p2 上，也是 4.43，和 .card__sub 一起抬。 */
+  .card--sub .card__sub,
+  .card--sub .card__ph {
+    color: var(--k3);
   }
 }
 
@@ -854,131 +1134,206 @@
     align-items: baseline;
     gap: var(--gutter);
     padding: var(--sp-4) 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--p4);
   }
   .row:hover .row__title {
-    color: var(--red);
+    color: var(--red-deep);
   }
+  /* 日期 12 → 20，等宽，是最容易被忽略的一个跃升 */
   .row__date {
-    flex: 0 0 96px;
-    font-size: var(--fs-b3);
-    line-height: 1.5;
-    letter-spacing: 0.06em;
-    color: var(--ink-7);
+    flex: 0 0 112px;
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--k2);
   }
+  /* 栏目：从「红框小标签」改成「下划线台账条目」 */
   .row__cat {
-    flex: 0 0 80px;
-    padding: var(--sp-1) 0;
-    border: 1px solid var(--red);
-    color: var(--red);
+    flex: 0 0 72px;
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--k3);
+    font-family: var(--font-mono);
     font-size: var(--fs-c1);
     line-height: 1.5;
     letter-spacing: 0.12em;
-    text-align: center;
+    color: var(--k2);
   }
   .row__title {
     flex: 1;
     font-family: var(--font-serif);
     font-size: var(--fs-h3);
-    font-weight: 700;
+    font-weight: 900;
     line-height: 1.35;
   }
   .row__go {
     flex: 0 0 auto;
+    font-family: var(--font-mono);
     font-size: var(--fs-b3);
     line-height: 1.5;
-    color: var(--ink-7);
+    color: var(--k3);
+  }
+  .row:last-child {
+    border-bottom: 1px solid var(--p4);
   }
 }
 
 /* ============================================================================
-   屏 6 · 增值服务（三卡等高；顶条用 inset 阴影，不占布局）
+   屏 6 · 三条路（整屏红底，三张卡全部白底）
+   ----------------------------------------------------------------------------
+   分级手段只有两样：底色（主力卡整块翻成纸色，另两张也白但按钮不同）
+   + 边框（实心 / 1px 描边 / 1px 虚线）+ 字号（价格 44）。
+   ⚠️ 三张卡必须都是 #FFFDF6 —— 站主原话：「窗口不能还是红色」。
    ========================================================================== */
 
 @layer components {
   .pkg {
     display: flex;
     flex-direction: column;
-    min-height: 340px;
+    min-height: 352px;
     padding: var(--sp-5);
-    border: 1px solid var(--ink);
-    background: var(--white);
-  }
-  .pkg--red {
-    box-shadow: inset 0 4px 0 var(--red);
-  }
-  .pkg--black {
-    box-shadow: inset 0 4px 0 var(--ink);
-  }
-  .pkg--dashed {
-    border: 1px dashed var(--ink);
+    border: 1px solid var(--on-ink);
+    background: transparent;
+    color: var(--on-ink);
   }
   .pkg__tag {
+    font-family: var(--font-mono);
     font-size: var(--fs-c1);
     line-height: 1.5;
-    letter-spacing: 0.14em;
-    color: var(--red);
-  }
-  .pkg__tag--grey {
-    color: var(--ink-7);
+    letter-spacing: 0.16em;
+    color: var(--on-ink-2);
   }
   .pkg__name {
     margin-top: var(--sp-4);
     font-family: var(--font-serif);
-    font-size: var(--fs-h3);
-    font-weight: 700;
-    line-height: 1.35;
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1.2;
   }
   .pkg__desc {
     margin-top: var(--sp-3);
     font-size: var(--fs-b3);
     line-height: 1.75;
-    color: var(--ink-4);
+    color: var(--on-ink-2);
   }
+  /* 价格 24 → 44，是屏 6 唯一的重手 */
   .pkg__price {
     margin-top: var(--sp-4);
     font-family: var(--font-mono);
-    font-size: var(--fs-h3);
+    font-size: var(--fs-price);
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--on-ink);
   }
   .pkg__price small {
     font-size: var(--fs-b2);
     font-weight: 400;
-    color: var(--ink-7);
+    letter-spacing: 0;
+    color: var(--on-ink-2);
   }
   .pkg__price--note {
     font-family: var(--font-sans);
-    font-size: var(--fs-b2);
+    font-size: var(--fs-b1);
     font-weight: 400;
-    color: var(--ink-4);
+    line-height: 1.5;
+    letter-spacing: 0;
+    color: var(--on-ink);
   }
-  /* 三态同高同顶：都显式 height 48 + border 1px，幽灵态只换底色 */
+  /* 三个按钮同高同顶：都显式 height 56 + border 1px，只换底色与边框样式 */
   .pkg__btn {
     display: flex;
     align-items: center;
     justify-content: center;
     margin-top: auto;
     height: var(--btn-h);
-    border: 1px solid var(--ink);
-    background: var(--ink);
-    color: var(--on-ink);
+    border: 1px solid var(--on-ink);
+    background: var(--on-ink);
+    color: var(--k1);
     font-size: var(--fs-b2);
-    letter-spacing: 0.05em;
-  }
-  .pkg__btn--ghost {
-    background: var(--white);
-    color: var(--ink);
+    letter-spacing: 0.06em;
   }
   .pkg__btn:hover {
-    background: var(--ink-2);
-    border-color: var(--ink-2);
+    background: var(--teal-b);
+    border-color: var(--teal-b);
+    color: var(--k1);
+  }
+  .pkg__btn--ghost {
+    background: transparent;
     color: var(--on-ink);
   }
   .pkg__btn--ghost:hover {
-    background: var(--surface-2);
-    color: var(--ink);
-    border-color: var(--ink);
+    background: var(--on-ink);
+    color: var(--k1);
+  }
+  /* 主力卡：整块翻成纸色、按钮翻成黑实心。深底上唯一的亮块 = 一眼分出先后 */
+  .pkg--main {
+    background: var(--p0);
+    border-color: var(--p0);
+    color: var(--k1);
+  }
+  .pkg--main .pkg__tag {
+    color: var(--k3);
+  }
+  .pkg--main .pkg__desc {
+    color: var(--k3);
+  }
+  .pkg--main .pkg__price {
+    color: var(--k1);
+  }
+  .pkg--main .pkg__btn {
+    background: var(--k1);
+    border-color: var(--k1);
+    color: var(--on-ink);
+  }
+  .pkg--main .pkg__btn:hover {
+    background: var(--red);
+    border-color: var(--red);
+  }
+
+  /* 红底上：三张卡全部白底（不是红底、不是深红底） */
+  .screen--red .pkg {
+    background: var(--p0);
+    border-color: var(--p0);
+    color: var(--k1);
+  }
+  .screen--red .pkg .pkg__name,
+  .screen--red .pkg .pkg__price,
+  .screen--red .pkg .pkg__price--note {
+    color: var(--k1);
+  }
+  .screen--red .pkg .pkg__tag,
+  .screen--red .pkg .pkg__desc,
+  .screen--red .pkg .pkg__price small {
+    color: var(--k3);
+  }
+  .screen--red .pkg__btn {
+    background: var(--k1);
+    border-color: var(--k1);
+    color: var(--p0);
+  }
+  .screen--red .pkg__btn--ghost {
+    background: transparent;
+    border-color: var(--k1);
+    color: var(--k1);
+  }
+  /* 卡 3 商务合作：整卡虚线，按钮回到描边态（白底 + 墨边） */
+  .screen--red .pkg--dashed {
+    border: 1px dashed var(--k3);
+  }
+  .screen--red .pkg--dashed .pkg__btn {
+    background: transparent;
+    border-color: var(--k1);
+    color: var(--k1);
+  }
+  .pkg--dashed .pkg__btn {
+    background: transparent;
+    color: var(--on-ink);
+  }
+  .pkg--dashed .pkg__btn:hover {
+    background: var(--on-ink);
+    color: var(--k1);
   }
 }
 
@@ -999,41 +1354,49 @@
     align-items: baseline;
     gap: var(--sp-4);
     padding: var(--sp-4) 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--p4);
   }
   .faq__n {
-    flex: 0 0 24px;
-    font-size: var(--fs-c1);
-    line-height: 1.5;
-    letter-spacing: 0.1em;
-    color: var(--ink-9);
-  }
-  .faq__q {
-    flex: 0 0 256px;
-    font-family: var(--font-serif);
-    font-size: var(--fs-h4);
+    flex: 0 0 32px;
+    font-family: var(--font-mono);
+    font-size: 18px;
     font-weight: 700;
     line-height: 1.4;
+    letter-spacing: -0.02em;
+    color: var(--k4);
+  }
+  .faq__q {
+    flex: 0 0 264px;
+    font-family: var(--font-serif);
+    font-size: var(--fs-h4);
+    font-weight: 900;
+    line-height: 1.35;
   }
   .faq__a {
     flex: 1;
-    font-size: var(--fs-b3);
+    font-size: var(--fs-b2);
     line-height: 1.75;
-    color: var(--ink-6);
+    color: var(--k3);
+  }
+  .faq__item:last-child {
+    border-bottom: 1px solid var(--p4);
   }
 
+  /* 二维码卡：左侧 8px 墨条（inset 阴影，不占布局），纸色浮起 */
   .qr {
     display: flex;
     flex-direction: column;
     padding: var(--sp-5);
-    border: 1px solid var(--ink);
-    background: var(--surface);
+    padding-left: calc(var(--sp-5) + 8px);
+    border: 1px solid var(--k1);
+    background: var(--p0);
+    box-shadow: inset 8px 0 0 var(--k1);
   }
   .qr__title {
     font-family: var(--font-serif);
     font-size: var(--fs-h4);
-    font-weight: 700;
-    line-height: 1.4;
+    font-weight: 900;
+    line-height: 1.35;
   }
   .qr__box {
     display: flex;
@@ -1041,11 +1404,13 @@
     justify-content: center;
     height: 168px;
     margin-top: var(--sp-4);
-    border: 1px dashed var(--line-3);
-    background: var(--ph);
+    border: 1px dashed var(--p4);
+    background: var(--p3);
+    font-family: var(--font-mono);
+    /* 占位字是中文（「二维码待放」），抬到中文地板 12px */
     font-size: var(--fs-c1);
-    letter-spacing: 0.14em;
-    color: var(--ink-8);
+    letter-spacing: 0.18em;
+    color: var(--k3);
   }
   /* 二维码图到位后，图撑满 168 高的框，不再显示占位文字 */
   .qr__box img {
@@ -1056,9 +1421,11 @@
   }
   .qr__id {
     margin-top: var(--sp-4);
+    font-family: var(--font-mono);
     font-size: var(--fs-b3);
     line-height: 1.5;
-    color: var(--ink-4);
+    letter-spacing: 0.04em;
+    color: var(--k2);
     text-align: center;
   }
   .qr__btn {
@@ -1068,21 +1435,21 @@
     gap: var(--sp-2);
     margin-top: var(--sp-5);
     height: var(--btn-h);
-    border: 1px solid var(--ink);
-    background: var(--ink);
+    border: 1px solid var(--k1);
+    background: var(--k1);
     color: var(--on-ink);
     font-size: var(--fs-b2);
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     cursor: pointer;
   }
   .qr__btn:hover {
-    background: var(--ink-2);
-    border-color: var(--ink-2);
+    background: var(--red);
+    border-color: var(--red);
   }
 }
 
 /* ============================================================================
-   屏 8 · 金句
+   屏 8 · 金句（满版墨 · 封底）
    ========================================================================== */
 
 @layer components {
@@ -1096,20 +1463,24 @@
   .quote__avatar {
     margin-bottom: var(--sp-6);
   }
+  /* 金句 64 → 80。断点写在数据里（lines 数组），不靠 text-wrap 锁宽度 */
   .quote__line {
     font-family: var(--font-serif);
     font-size: var(--fs-d2);
-    font-weight: 700;
-    line-height: 1.35;
-    letter-spacing: 0;
+    font-weight: 900;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
+    color: var(--on-red);
   }
   .quote__sig {
     margin-top: var(--sp-6);
+    max-width: 46em;
     font-size: var(--fs-b2);
-    line-height: 1.35;
+    line-height: 1.6;
     letter-spacing: 0.04em;
-    color: var(--ink-5);
+    color: var(--on-red);
   }
+  /* 墨底上的印章：反过来 —— 暖白底、红字 */
   .quote__mark {
     position: absolute;
     right: 0;
@@ -1117,17 +1488,17 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 88px;
-    height: 88px;
-    background: var(--red);
-    color: var(--white);
+    width: 104px;
+    height: 104px;
+    background: var(--on-red);
+    color: var(--red);
     font-family: var(--font-serif);
     font-size: var(--fs-seal-l);
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    font-weight: 900;
+    letter-spacing: 0.08em;
     writing-mode: vertical-rl;
   }
-  /* 金句屏的落款线：上 96 / 下 96 之间夹一条 1px 线（§5.8） */
+  /* 封底落款线：上 96 / 下 96 之间夹一条 1px 线 */
   .qft {
     display: flex;
     align-items: baseline;
@@ -1135,20 +1506,22 @@
     gap: var(--sp-5);
     margin: var(--sp-9) var(--pad) var(--sp-9);
     padding-top: var(--sp-4);
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgba(255, 246, 231, 0.45);
     font-size: var(--fs-b3);
-    color: var(--ink-5);
+    line-height: 1.6;
+    color: var(--on-red);
   }
   .qft b {
     font-weight: 400;
-    color: var(--ink);
+    font-family: var(--font-mono);
+    color: var(--on-red);
     padding-bottom: var(--sp-1);
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--on-red);
   }
 }
 
 /* ============================================================================
-   页脚
+   页脚（墨底，128 高）
    ========================================================================== */
 
 @layer components {
@@ -1159,27 +1532,43 @@
     gap: var(--sp-5);
     height: 128px;
     padding: 0 var(--pad);
-    background: var(--surface-foot);
+    background: var(--k1);
     font-size: var(--fs-b3);
-    color: var(--ink-5);
+    color: var(--on-ink-2);
   }
   .foot__name {
     margin-bottom: var(--sp-2);
     font-family: var(--font-serif);
     font-size: var(--fs-b1);
-    font-weight: 700;
-    color: var(--ink);
+    font-weight: 900;
+    color: var(--on-ink);
+  }
+  /* 版权 + 备案号在 content/home.yml 里是**一整句**，中间用「｜」分隔。
+     内容层只认一句话，所以在组件里按「｜」切成两段（SiteFooter），这里只管排版：
+     宽屏两段接排成一行，窄屏（见 @media ≤1023）各占一行。
+     每段 nowrap —— 备案号不能被折成两截。
+     分隔符两侧的间距用 1em 补回原来是全角空格的位置，字号一致时视觉完全相同。 */
+  .foot__legal-seg {
+    white-space: nowrap;
+  }
+  .foot__sep {
+    margin: 0 1em;
   }
   .foot__links {
     display: flex;
     gap: var(--sp-5);
+    font-family: var(--font-mono);
+    font-size: var(--fs-c1);
+    letter-spacing: 0.06em;
   }
   .foot__links a:hover {
-    color: var(--ink);
+    color: var(--on-ink);
   }
-  /* 还没有链接的社交项：渲染成纯文字，不做「可点但空转」的假入口 */
+  /* 还没有链接的社交项：渲染成纯文字，不做「可点但空转」的假入口。
+     它迟早会被站主换成真链接，所以现在就得按正文标准可读：
+     原 #6e6650 压 --k1 只有 3.28:1，提到达标档 --on-ink-3（5.04:1），色值收进 :root。 */
   .foot__links span {
-    color: var(--ink-7);
+    color: var(--on-ink-3);
   }
 }
 
@@ -1196,13 +1585,14 @@
     margin-top: var(--sp-5);
     font-family: var(--font-serif);
     font-size: var(--fs-h2);
-    font-weight: 700;
-    line-height: 1.25;
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
   }
   .plain__lead {
     margin-top: var(--sp-4);
     font-size: var(--fs-b1);
-    color: var(--ink-3);
+    color: var(--k3);
   }
   .plain__rule {
     display: flex;
@@ -1215,8 +1605,9 @@
   }
   .plain__note {
     margin-top: var(--sp-4);
+    font-family: var(--font-mono);
     font-size: var(--fs-b3);
-    color: var(--ink-7);
+    color: var(--k4);
   }
 }
 
@@ -1224,11 +1615,22 @@
    窄屏（<1024）：整页单列堆叠
    ----------------------------------------------------------------------------
    只做「读得下去」，不追求还原。DOM 一个节点都不变，只把绝对定位撤掉。
+   字号用变量覆盖（不是逐个选择器改），所以每一处都自动跟着走。
    ========================================================================== */
 
 @media (max-width: 1023px) {
   :root {
     --pad: 20px;
+    --fs-band: 40px;
+    --fs-h2: 36px;
+    --fs-d2: 44px;
+    --fs-num: 56px;
+    --fs-num-2: 40px;
+    --fs-h3: 26px;
+    --fs-h4: 20px;
+    --fs-price: 36px;
+    --fs-h1: 40px;
+    --fs-lat: 38px;
   }
 
   /* 导航回到文档流，5 个链接允许换行，不收起成汉堡（零 JS） */
@@ -1243,19 +1645,43 @@
     gap: var(--sp-4);
   }
 
-  /* 首屏：从绝对定位改回顺序流 */
+  /* 触摸命中区：文字链接的可点范围撑到 ≥44 高，不动排版 */
+  .nav__list a,
+  .btns__link,
+  .more,
+  .archbar__link,
+  .card__more,
+  .foot__links a,
+  .tlink {
+    position: relative;
+  }
+  .nav__list a::after,
+  .btns__link::after,
+  .more::after,
+  .archbar__link::after,
+  .card__more::after,
+  .foot__links a::after,
+  .tlink::after {
+    content: "";
+    position: absolute;
+    inset: -12px -6px;
+  }
+
+  /* 首屏：从绝对定位改回顺序流；红带在窄屏变成一块独立的红底区 */
   .hero {
     height: auto;
     overflow: visible;
     display: flex;
     flex-direction: column;
     gap: var(--sp-6);
-    padding: var(--sp-4) var(--pad) var(--sp-7);
+    padding: var(--sp-4) var(--pad) 0;
+  }
+  .hero::after {
+    content: none;
   }
   .who,
   .btns,
-  .seal,
-  .archbar {
+  .seal {
     position: static;
     width: auto;
   }
@@ -1265,6 +1691,10 @@
   .avatar--88 {
     width: 64px;
     height: 64px;
+    font-size: 34px;
+  }
+  .hero__rule {
+    display: none;
   }
 
   /* 竖排改横排：两列变两段，双框改画上下两条边 */
@@ -1272,8 +1702,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
+    gap: 0 var(--sp-3);
     font-family: var(--font-serif);
-    font-size: var(--fs-h2);
+    font-size: var(--fs-h1);
     font-weight: 900;
     line-height: 1.3;
   }
@@ -1292,19 +1723,17 @@
     flex-direction: row;
     margin: 0 var(--brk-gap);
     padding: var(--brk-gap) 0;
-    border-top: 1px solid var(--ink);
-    border-bottom: 1px solid var(--ink);
+    border-top: 1px solid var(--k1);
+    border-bottom: 1px solid var(--k1);
     border-right: 0;
     border-left: 0;
   }
   .vcol__lat {
     font-size: inherit;
     line-height: inherit;
+    letter-spacing: 0;
   }
 
-  .hero__rule {
-    display: none;
-  }
   .smv {
     position: static;
     flex-direction: row;
@@ -1325,6 +1754,15 @@
     flex-wrap: wrap;
     gap: 0 var(--sp-4);
   }
+  /* 窄屏上正文列会被挤到只剩 6 个字一行（.t 是 flex:1;min-width:0，能被压到 0）。
+     给正文一个下限：放不下就让截止日整条掉到下一行、靠右。
+     768 宽下够放，仍然是一行。 */
+  .facts .t {
+    min-width: 13em;
+  }
+  .facts .note {
+    margin-left: auto;
+  }
 
   .btns {
     flex-wrap: wrap;
@@ -1333,15 +1771,26 @@
   .seal {
     margin-top: var(--sp-2);
   }
+
+  /* 红带在窄屏：铺满屏宽（负 margin 抵消页边距），主句按 --fs-band 缩 */
   .archbar {
-    margin-top: var(--sp-2);
+    position: static;
+    margin: 0 calc(var(--pad) * -1);
+    padding: var(--sp-5) var(--pad) var(--sp-6);
+    background: var(--red);
+    border-top: 0;
   }
   .archbar__row {
     flex-direction: column;
     gap: var(--sp-2);
   }
+  .archbar__title {
+    font-size: var(--fs-band);
+    line-height: 1.2;
+  }
   .archbar__aside {
     white-space: normal;
+    border-bottom: 0;
   }
 
   /* 屏内留白从 96 收到 64，内容区左右 20 */
@@ -1350,6 +1799,9 @@
   }
   .cap {
     margin-bottom: var(--sp-6);
+  }
+  .cap::before {
+    margin-bottom: var(--sp-4);
   }
 
   /* 所有分栏区上下堆叠 */
@@ -1401,9 +1853,13 @@
   .row__date,
   .row__cat {
     flex: 0 0 auto;
+    font-size: var(--fs-b3);
+  }
+  .row__date {
+    font-size: 16px;
   }
   .row__cat {
-    padding: var(--sp-1) var(--sp-2);
+    padding: 0 0 2px;
   }
   .row__title {
     flex: 1 0 100%;
@@ -1414,6 +1870,9 @@
     flex-wrap: wrap;
     gap: var(--sp-1) var(--sp-3);
   }
+  .faq__n {
+    flex: 0 0 auto;
+  }
   .faq__q {
     flex: 1;
   }
@@ -1422,20 +1881,22 @@
   }
   .qr {
     margin-top: var(--sp-2);
+    box-shadow: inset 0 6px 0 var(--k1);
+    padding-left: var(--sp-5);
   }
 
   .quote-wrap {
     padding: var(--sp-8) var(--pad) 0;
   }
   .quote__line {
-    font-size: var(--fs-h2);
+    line-height: 1.3;
   }
   .quote__mark {
     position: static;
     margin-top: var(--sp-5);
-    width: 64px;
-    height: 64px;
-    font-size: var(--fs-nm);
+    width: 72px;
+    height: 72px;
+    font-size: 24px;
   }
   .qft {
     flex-direction: column;
@@ -1454,21 +1915,38 @@
     flex-wrap: wrap;
     gap: var(--sp-4);
   }
+  /* 版权 + 备案号明确分成两行，不让浏览器自己折。
+     自动折行的结果是「桂 ICP 备 2026XXXXXX」在上一行、「号」单独吊在下一行 ——
+     备案号被拦腰截断，挂着备案的页脚这样很难看，审核的人看着也不专业。
+     分两行后每行都完整：第一行「© 2026 …」，第二行「桂 ICP 备 … 号」。 */
+  .foot__legal-seg {
+    display: block;
+  }
+  .foot__sep {
+    display: none;
+  }
 
   .plain {
     padding: var(--sp-9) var(--pad);
   }
 }
 
-/* 极窄屏（≤375）：只收字号与纵向留白，不改变任何结构 */
-@media (max-width: 375px) {
-  .hero {
-    gap: var(--sp-5);
+/* 极窄屏（≤400）：只收字号，不改变任何结构 */
+@media (max-width: 400px) {
+  :root {
+    --fs-band: 34px;
+    --fs-h2: 30px;
+    --fs-d2: 34px;
+    --fs-num: 44px;
+    --fs-num-2: 34px;
+    --fs-h1: 34px;
+    --fs-lat: 32px;
   }
   .staff__body {
     grid-template-columns: minmax(0, 1fr);
   }
-  .quote__line {
-    font-size: var(--fs-h3);
+  .facts .n {
+    min-width: 44px;
+    font-size: 22px;
   }
 }

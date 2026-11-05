@@ -1,17 +1,18 @@
 /**
- * 头像占位：设计源里的灰人形剪影。
+ * 人像位（v2）：一块墨，反白一个字。
  *
- * 老何的照片还没给，设计源 `首页长图v3.html` 里用的就是这个剪影，
- * 所以它不是「临时凑数」，而是定稿的一部分 —— 换成照片时只需把 fill 指向 <image>。
- * 颜色走 currentColor，由 CSS 的 .avatar svg 决定，组件里不写色值。
+ * 站上没有可用人像照片，上一版用的是灰色人形剪影 —— 视觉稿把它判成「像占位符」。
+ * v2 的处理是：不假装那是照片，用印刷品里最诚实的手法 —— 一枚墨块压一个字，
+ * 和印章同一套语言（`.avatar--88` 的三道内描边就是印面边框）。
+ *
+ * 字从哪来：取 `hero.identity.name` 的最后一个字（「老何」→「何」）。
+ * 不新增内容字段 —— 名字改了，墨块上的字跟着改，不会两处不一致。
+ * 颜色全部走 CSS 变量，组件里不出现任何色值。
  */
-export function Avatar({ size }: { size: 88 | 64 }) {
+export function Avatar({ size, char }: { size: 88 | 64; char: string }) {
   return (
     <span className={`avatar avatar--${size}`} aria-hidden="true">
-      <svg viewBox="0 0 40 40" focusable="false">
-        <circle cx="20" cy="14.5" r="6.6" />
-        <path d="M5.5 39c0-8.2 6.4-13.2 14.5-13.2S34.5 30.8 34.5 39z" />
-      </svg>
+      {char}
     </span>
   );
 }

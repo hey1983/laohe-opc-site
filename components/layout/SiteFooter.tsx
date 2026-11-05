@@ -10,11 +10,33 @@ import { getHome } from "@/lib/content";
 export function SiteFooter() {
   const { footer } = getHome();
 
+  /**
+   * 版权句在内容层是一整句：
+   *   「© 2026 老何的 AI 内容工作站　｜　桂 ICP 备 2026XXXXXX 号」
+   * 在这里按「｜」切成两段渲染，不改内容字段 —— 契约里 copyright 就是 string。
+   *
+   * 为什么要切：375 下这句放不下一行，浏览器自动折行的位置是「…2026XXXXXX」之后，
+   * 于是「号」单独掉到下一行，备案号被拦腰截断。切成两段后由 CSS 决定在哪断：
+   * 宽屏接排一行（.foot__sep 补回全角空格的间距），窄屏各占一行、各自完整。
+   */
+  const legal = footer.copyright.split("｜").map((part) => part.trim());
+
   return (
     <footer className="foot">
       <div>
         <div className="foot__name">{footer.name}</div>
-        <div>{footer.copyright}</div>
+        <div className="foot__legal">
+          {legal.map((segment, i) => (
+            <span key={segment} className="foot__legal-seg">
+              {i > 0 && (
+                <span className="foot__sep" aria-hidden="true">
+                  ｜
+                </span>
+              )}
+              {segment}
+            </span>
+          ))}
+        </div>
       </div>
 
       <div className="foot__links">

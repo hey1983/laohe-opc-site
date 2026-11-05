@@ -9,7 +9,7 @@ import { PerChar, RichText } from "@/components/ui/RichText";
  *
  * 输入一列文字，输出三种块：
  *   [一套]  → 双框（外面两条竖线）
- *   AI      → 拉丁块（换 Arial、字号 80）
+ *   AI      → 拉丁块（等宽、字号 80）
  *   其余    → 一字一块
  *
  * 为什么不用 writing-mode：竖排文本在 flex 布局里无法控制每列高度，
@@ -46,13 +46,35 @@ function tokenizeColumn(column: string): Chunk[] {
   return chunks;
 }
 
+/**
+ * 数据卡的一条拆成三段：数字 / 文字 / 截止日。
+ *
+ * v2 给数字下了重手（22px 等宽、深墨、min-width 44 对齐），所以「1 本书，5 章金句」
+ * 这一整句不能再当一个整体排版 —— 数字必须单独出来。
+ *
+ * 文案一个字没改：只在第一个空格处断一次。
+ *   "3.7 万+ 四平台粉丝合计（37,500）" → n="3.7"  t="万+ 四平台粉丝合计（37,500）"
+ *   "1 本书，5 章金句（《选择》）"      → n="1"    t="本书，5 章金句（《选择》）"
+ * 万一起头不是数字（后台改文案时不慎删了数字），整句退回 .t，不凭空造一个 0。
+ */
+function splitFact(text: string): { num: string; rest: string } {
+  const match = /^([\d.]+)\s+([\s\S]+)$/.exec(text.trim());
+  if (!match) return { num: "", rest: text };
+  return { num: match[1], rest: match[2] };
+}
+
+/** 墨块上那个字：取名字的最后一个字（「老何」→「何」）。取不到就退回第一个字。 */
+function avatarChar(name: string): string {
+  return Array.from(name.trim()).pop() ?? name;
+}
+
 export function Hero({ hero }: { hero: Home["hero"] }) {
   return (
     <section className="screen hero" aria-labelledby="hero-h1">
       <div className="hero__rule" aria-hidden="true" />
 
       <div className="who">
-        <Avatar size={88} />
+        <Avatar size={88} char={avatarChar(hero.identity.name)} />
         <div>
           <div className="who__name">{hero.identity.name}</div>
           <div className="who__desc">
@@ -108,12 +130,16 @@ export function Hero({ hero }: { hero: Home["hero"] }) {
       </p>
 
       <ul className="facts">
-        {hero.facts.map((fact) => (
-          <li key={fact.text}>
-            <span>{fact.text}</span>
-            <span>{fact.note}</span>
-          </li>
-        ))}
+        {hero.facts.map((fact) => {
+          const { num, rest } = splitFact(fact.text);
+          return (
+            <li key={fact.text}>
+              {num ? <span className="n">{num}</span> : null}
+              <span className="t">{rest}</span>
+              <span className="note">{fact.note}</span>
+            </li>
+          );
+        })}
       </ul>
 
       <div className="btns">
@@ -137,6 +163,7 @@ export function Hero({ hero }: { hero: Home["hero"] }) {
         </span>
       </div>
 
+      {/* 红带：背景由 .hero::after 铺（top 692 到屏底），这里只管文字与栏线 */}
       <div className="archbar">
         <div className="archbar__row">
           <div className="archbar__title">

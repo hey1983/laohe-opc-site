@@ -87,6 +87,15 @@ const SITE_SPEC: Record<string, Rule> = {
   description: "string",
 };
 
+/**
+ * 首页字段清单。
+ *
+ * ⚠️ 这套规则只认「根节点往下按点取」的路径，取不到数组元素里面的键。
+ * 所以 arch.groups[].rows[].right[].me 这种数组项字段**不在这里校验**，
+ * 它靠两处兜：lib/content.ts 里的 Home 类型（编译期）+ 后台 config.yml 的字段定义
+ * （保存时不会丢）。要新增数组项字段时，记得三处一起改：
+ *   content/home.yml  →  lib/content.ts 的 Home 类型  →  public/admin/config.yml
+ */
 const HOME_SPEC: Record<string, Rule> = {
   "site.brand": "string",
   "site.brandMark": "string",
@@ -289,7 +298,22 @@ export type Home = {
       label: string;
       rows: Array<{
         left: Array<{ name: string; strong?: boolean }>;
-        right: Array<{ name: string; who: string; variant?: "biz" | "hr" }>;
+        right: Array<{
+          name: string;
+          who: string;
+          /**
+           * me: true = 这一格写着老何 → 渲染成红竖条（.rc--me）。
+           * v2 新增字段，只加字段、不动文案：视觉语言里红 = 老何的手印与名字，
+           * 全屏只有两处（总经理、招聘部）。
+           */
+          me?: boolean;
+          /**
+           * @deprecated v1 的字段（"biz" | "hr"），v2 不再影响任何颜色。
+           * 保留在类型里只是为了让旧的 home.yml 仍然通过编译；
+           * 判断「我的名字在这儿」请用 me，别再用 variant。
+           */
+          variant?: "biz" | "hr";
+        }>;
       }>;
     }>;
     staff: {
