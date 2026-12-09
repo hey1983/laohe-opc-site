@@ -37,14 +37,24 @@ const REALM = "Laohe Admin";
 const NO_STORE = "no-store, no-cache, must-revalidate, max-age=0";
 
 /**
- * 只对后台路径生效。
+ * matcher 只用来「排除静态资源」，不用来「圈定后台」。
  *
- * Next 的 matcher 已经做了第一道过滤，这里再判断一次是有意的：
- * matcher 是构建期写进 manifest 的，函数体是运行期的，两者万一有一边没按
- * 预期工作，另一道还能兜住。成本只有一次字符串比较。
+ * 【2026-12-09 修正】上一版写的是 ["/admin", "/admin/:path*"]，上线后实测有洞：
+ *   /ADMIN/   → 200，能直接打开后台
+ *   /admin//  → 200，能直接打开后台
+ * 原因是 matcher 是精确的、大小写敏感的字符串匹配，这两种写法都不命中，
+ * 中间件压根不执行，请求直接落到静态文件上。
+ *
+ * 改成「匹配除静态资源外的所有请求」，让函数自己判断 —— 判断逻辑在
+ * normalizePath 里，会做解码、去点段、合并空斜杠、转小写，
+ * /ADMIN/、/admin//、/admin/./、/x/%2e%2e/admin/ 这些变体全部收敛到 /admin。
+ *
+ * 代价是所有页面请求都会进一次中间件。但非后台路径在函数第一行就
+ * return NextResponse.next()，只有一次字符串处理，边缘执行开销可忽略。
+ * 用「可能多跑一点点」换「一个绕过口都不留」，这个交换是划算的。
  */
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|_next/data|fonts|uploads|favicon\\.ico).*)"],
 };
 
 /**
@@ -183,10 +193,10 @@ export function middleware(request: NextRequest) {
     /*
      * 兜底。
      *
-     * matcher 已经把执行范围限制在 /admin 及其子路径，所以这里放行不会波及
-     * 首页和静态资源 —— 最坏结果是后台这一次没拦住，而不是整站挂掉。
-     * 反过来，如果这里返回 503，等于用后台的一个 bug 把后台彻底锁死，
-     * 站主连进去排查的机会都没有。两害相权，选放行。
+     * 这里选「放行」而不是「拒绝」，理由：异常一旦发生，往往是整个中间件
+     * 环境出了问题，此时一律 503 等于用后台的一个 bug 把整站打死，
+     * 站主连进去排查的机会都没有。放行的代价是「这一次后台可能没拦住」，
+     * 远小于「全站打不开」。
      *
      * 兜底分支不许再调 atob / decodeURIComponent / process.env ——
      * 刚才抛异常的很可能正是它们之一，再调一次等于原地复现同一个崩溃。
