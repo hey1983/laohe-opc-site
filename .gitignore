@@ -5,3 +5,9 @@ _shots/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# 环境变量文件：`edgeone makers link` 会把控制台的环境变量拉到本地 .env，
+# 里面有后台口令。这个仓库是公开的，一旦提交等于把密码贴到网上。
+.env
+.env.*
+!.env.example
