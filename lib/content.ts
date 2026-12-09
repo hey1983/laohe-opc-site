@@ -140,6 +140,10 @@ const TOOL_SPEC: Record<string, Rule> = {
   placeholder: "string",
   order: "number",
   summary: "string",
+  // 下面两个是详情页/缩略图用的，全部可选：老何可以先上文字、图后补，
+  // 后台留空就不渲染，不留虚线空框（首页卡片的占位字是另一套逻辑，不受影响）。
+  cover: "string?",
+  fileUrl: "string?",
 };
 
 const WORK_SPEC: Record<string, Rule> = {
@@ -152,6 +156,13 @@ const WORK_SPEC: Record<string, Rule> = {
   placeholder: "string",
   order: "number",
   summary: "string",
+  cover: "string?",
+  // 视频两种填法都支持：
+  //   videoUrl  外链（B站 / 视频号 / 抖音 / 腾讯云 COS 都行）
+  //   videoFile 传到仓库里的 mp4（public/uploads/xxx.mp4，走 <video> 直出）
+  videoUrl: "string?",
+  videoFile: "string?",
+  videoNote: "string?",
 };
 
 const ARTICLE_SPEC: Record<string, Rule> = {
@@ -160,6 +171,7 @@ const ARTICLE_SPEC: Record<string, Rule> = {
   category: "string",
   order: "number",
   excerpt: "string?",
+  cover: "string?",
 };
 
 const COURSE_SPEC: Record<string, Rule> = {
@@ -225,7 +237,10 @@ function validate(file: string, data: unknown, spec: Record<string, Rule>): void
 }
 
 /** 读一个集合目录，按 order 升序（order 相同按 slug） */
-function readCollection<T>(dir: string, spec?: Record<string, Rule>): Array<T & { slug: string }> {
+function readCollection<T>(
+  dir: string,
+  spec?: Record<string, Rule>,
+): Array<T & { slug: string; body: string }> {
   const abs = path.join(CONTENT_ROOT, dir);
   if (!fs.existsSync(abs)) return [];
 
@@ -233,9 +248,9 @@ function readCollection<T>(dir: string, spec?: Record<string, Rule>): Array<T & 
     .readdirSync(abs)
     .filter((f) => f.endsWith(".md"))
     .map((f) => {
-      const { data } = parseFrontmatter<T>(path.join(abs, f));
+      const { data, body } = parseFrontmatter<T>(path.join(abs, f));
       if (spec) validate(`content/${dir}/${f}`, data, spec);
-      return { ...data, slug: f.replace(/\.md$/, "") };
+      return { ...data, slug: f.replace(/\.md$/, ""), body };
     })
     .sort((a, b) => {
       const oa = (a as { order?: number }).order ?? 99;
@@ -405,6 +420,9 @@ export type Tool = {
   placeholder: string;
   order: number;
   summary: string;
+  cover?: string;
+  fileUrl?: string;
+  body?: string;
 };
 
 export type Work = {
@@ -415,6 +433,11 @@ export type Work = {
   placeholder: string;
   order: number;
   summary: string;
+  cover?: string;
+  videoUrl?: string;
+  videoFile?: string;
+  videoNote?: string;
+  body?: string;
 };
 
 export type Article = {
@@ -424,6 +447,8 @@ export type Article = {
   category: string;
   order: number;
   excerpt: string;
+  cover?: string;
+  body?: string;
 };
 
 export type Course = {
@@ -482,12 +507,17 @@ export const getWorks = () => readCollection<Work>("works", WORK_SPEC);
 export const getCourses = () => readCollection<Course>("cooperation", COURSE_SPEC);
 
 /** 文章按日期倒序（同一月按 order），首页只取前三条 */
-export function getArticles(): Array<Article & { slug: string }> {
+export function getArticles(): Array<Article & { slug: string; body: string }> {
   return readCollection<Article>("articles", ARTICLE_SPEC).sort((a, b) => {
     if (a.date !== b.date) return a.date < b.date ? 1 : -1;
     return (a.order ?? 99) - (b.order ?? 99);
   });
 }
+
+/* 详情页按 slug 取单条。取不到返回 undefined，页面层自己 notFound()。 */
+export const getTool = (slug: string) => getTools().find((t) => t.slug === slug);
+export const getWork = (slug: string) => getWorks().find((w) => w.slug === slug);
+export const getArticle = (slug: string) => getArticles().find((a) => a.slug === slug);
 
 /* ------------------------------------------------------------------ */
 /* 路由：占位页要把内容里每一条都给出一条可达路径                       */
@@ -496,20 +526,18 @@ export function getArticles(): Array<Article & { slug: string }> {
 export type RouteEntry = { path: string; title: string };
 
 const STATIC_ROUTES: RouteEntry[] = [
-  { path: "works", title: "作品" },
-  { path: "articles", title: "文章" },
-  { path: "tools", title: "工具" },
+  // works / articles / tools 三个目录页和它们的详情页都已经有真路由，
+  // 不再走占位页，否则 catch-all 会和显式路由抢同一批路径。
   { path: "cooperation", title: "合作" },
   { path: "about", title: "关于老何" },
 ];
 
-/** 首页以外所有站内链接的落点。详情页开工后，从这里删掉对应项即可。 */
+/** 首页以外所有站内链接的落点。
+ *  详情页（works/xxx、articles/xxx、tools/xxx）已经各自有真路由了，
+ *  所以这里只留目录页 + 关于页，避免和 [slug] 路由抢同一批路径。 */
 export function getAllRoutes(): RouteEntry[] {
   return [
     ...STATIC_ROUTES,
-    ...getWorks().map((w) => ({ path: `works/${w.slug}`, title: w.title })),
-    ...getArticles().map((a) => ({ path: `articles/${a.slug}`, title: a.title })),
-    ...getTools().map((t) => ({ path: `tools/${t.slug}`, title: t.title })),
     ...getCourses().map((c) => ({ path: `cooperation/${c.slug}`, title: c.title })),
   ];
 }

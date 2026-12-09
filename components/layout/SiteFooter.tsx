@@ -21,6 +21,13 @@ export function SiteFooter() {
    */
   const legal = footer.copyright.split("｜").map((part) => part.trim());
 
+  /**
+   * 备案号必须是超链接，指向工信部备案系统 —— 这是法定义务，
+   * 广西管局明文要求「首页底部悬挂备案号并链接 beian.miit.gov.cn」，抽查没挂要整改。
+   * 判断条件用 /ICP/ 而不是写死「桂ICP备」：换主体、换省份都不用改代码。
+   */
+  const BEIAN_HREF = "https://beian.miit.gov.cn/";
+
   return (
     <footer className="foot">
       <div>
@@ -33,7 +40,18 @@ export function SiteFooter() {
                   ｜
                 </span>
               )}
-              {segment}
+              {/ICP/i.test(segment) ? (
+                <a
+                  className="foot__beian"
+                  href={BEIAN_HREF}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {segment}
+                </a>
+              ) : (
+                segment
+              )}
             </span>
           ))}
         </div>

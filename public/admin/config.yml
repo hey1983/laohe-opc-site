@@ -107,7 +107,17 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "纯文本，原样存盘、不转 HTML。写 Markdown 语法也可以，等详情页开工再渲染。"
+        hint: "纯文本存盘。支持 ## 小标题 / ### 小标题 / - 列表 / > 引用 / --- 分隔线。想变红写 *文字*，想变青写 **文字**。"
+      - name: cover
+        label: 封面图（可选）
+        widget: image
+        required: false
+        hint: "工具详情页顶部的大图。点上传，自动存进 public/uploads。不传就整块不出现，不留灰框。"
+      - name: fileUrl
+        label: 下载链接（可选）
+        widget: string
+        required: false
+        hint: "工具详情页底部的「下载 / 打开」按钮。填外部链接或 /uploads/xxx.zip。"
 
   # ---------------------------------------------------------------- 作品
   - name: works
@@ -148,7 +158,27 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "纯文本，原样存盘。详情页开工后再定渲染规则。"
+        hint: "纯文本存盘。支持 ## 小标题 / - 列表 / > 引用 / --- 分隔线。想变红写 *文字*，想变青写 **文字*。"
+      - name: cover
+        label: 封面图（可选）
+        widget: image
+        required: false
+        hint: "作品详情页顶部大图。不传就整块不出现。"
+      - name: videoFile
+        label: 视频文件（可选）
+        widget: file
+        required: false
+        hint: "传到仓库里的 mp4，详情页会用播放器直接播。超过 25MB 别往这传，改用下面的「视频外链」。"
+      - name: videoUrl
+        label: 视频外链（可选）
+        widget: string
+        required: false
+        hint: "B站 / 视频号 / 抖音 / 腾讯云 COS 的链接。填了这个、没传视频文件，详情页会出一个「在平台上观看」的按钮。"
+      - name: videoNote
+        label: 视频说明（可选）
+        widget: string
+        required: false
+        hint: "播放器下面那行小字，比如「2 分 14 秒 · 剪映草稿自动生成全过程」。"
 
   # ---------------------------------------------------------------- 文章
   - name: articles
@@ -190,7 +220,12 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "纯文本，原样存盘、不转 HTML。Markdown 语法可以写，等详情页开工再渲染。"
+        hint: "纯文本存盘。支持 ## 小标题 / ### 小标题 / - 列表 / > 引用 / --- 分隔线。想变红写 *文字*，想变青写 **文字**。空行分段。"
+      - name: cover
+        label: 封面图（可选）
+        widget: image
+        required: false
+        hint: "文章详情页顶部大图。不传就整块不出现。"
 
   # ---------------------------------------------------------------- 合作
   - name: cooperation

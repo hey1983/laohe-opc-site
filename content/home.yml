@@ -257,7 +257,7 @@ quote:
 # ---------- 页脚 ----------
 footer:
   name: "老何 · OPC"
-  copyright: "© 2026 老何的 AI 内容工作站　｜　桂 ICP 备 2026XXXXXX 号"
+  copyright: "© 2026 老何的 AI 内容工作站　｜　桂ICP备2026027309号"
   # href 为空 = 还没有链接，渲染成纯文字（不造假入口）
   links:
     - label: "抖音"

@@ -678,3 +678,410 @@
   font-size: 12px;
   letter-spacing: 0.12em;
 }
+
+/* 备案号是法定义务的超链接，但视觉上仍属页脚正文 —— 不换色、不加大，
+   只用一条 1px 底线示意可点；hover 时才亮一档到 --on-ink。
+   用 border-bottom 而不是 text-decoration：字距调整时下划线位置更稳。 */
+.foot__beian {
+  color: inherit;
+  border-bottom: 1px solid #4a4a44;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.foot__beian:hover {
+  color: var(--on-ink);
+  border-color: var(--red);
+}
+
+/* ============================================================
+   目录页（作品 / 文章 / 工具）
+   ------------------------------------------------------------
+   为什么是清单不是卡片网格：首页已经铺过卡片，目录页再铺一遍等于把首页抄一份。
+   这里靠「编号对齐 + 字号分层 + 一条细线」出秩序，不用边框不用阴影。
+   编号走 CSS 计数器，DOM 里不落节点 —— 加减条目不用改数字。
+   ============================================================ */
+.idx {
+  min-height: 100vh;
+  background: var(--p1);
+}
+.idx__inner {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 128px var(--pad) 96px;
+}
+.idx__eyebrow {
+  display: block;
+  margin-bottom: 20px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--red);
+}
+.idx__title {
+  margin: 0 0 16px;
+  font-family: var(--font-serif);
+  font-size: var(--fs-h2);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: var(--k1);
+}
+.idx__desc {
+  max-width: 56ch;
+  margin: 0 0 56px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--k3);
+}
+
+.idx__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: idxrow;
+}
+.idx__row {
+  border-top: 1px solid var(--line);
+}
+.idx__row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.idx__link {
+  display: grid;
+  grid-template-columns: 72px 1fr auto 40px;
+  align-items: baseline;
+  gap: 24px;
+  padding: 26px 4px 26px 0;
+  text-decoration: none;
+  transition: background 0.15s ease, padding 0.15s ease;
+}
+.idx__link::before {
+  counter-increment: idxrow;
+  content: counter(idxrow, decimal-leading-zero);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+.idx__body {
+  display: block;
+  min-width: 0;
+}
+.idx__name {
+  display: block;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--k1);
+}
+.idx__sum {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--k3);
+}
+.idx__meta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--k4);
+  white-space: nowrap;
+}
+.idx__arrow {
+  font-size: 18px;
+  color: var(--k4);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+.idx__link:hover {
+  background: var(--p2);
+  padding-left: 12px;
+}
+.idx__link:hover .idx__arrow {
+  transform: translateX(6px);
+  color: var(--red);
+}
+.idx__link:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.idx__empty {
+  padding: 40px 0;
+  font-size: 16px;
+  color: var(--k3);
+  border-top: 1px solid var(--line);
+}
+.idx__back {
+  margin-top: 56px;
+}
+
+/* ============================================================
+   详情页（工具 / 作品 / 文章共用）
+   ============================================================ */
+.detail {
+  min-height: 100vh;
+  background: var(--p1);
+}
+.detail__inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 120px var(--pad) 96px;
+}
+.detail__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.detail__back {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--k3);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.detail__back:hover {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+.detail__tag {
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--on-red);
+  background: var(--red);
+}
+.detail__title {
+  margin: 0 0 20px;
+  font-family: var(--font-serif);
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--k1);
+}
+.detail__lead {
+  max-width: 60ch;
+  margin: 0 0 32px;
+  font-size: 19px;
+  line-height: 1.7;
+  color: var(--k2);
+}
+
+.detail__meta {
+  margin: 0 0 40px;
+  border-top: 1px solid var(--line);
+}
+.detail__meta-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.detail__meta-row dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--k4);
+  padding-top: 3px;
+}
+.detail__meta-row dd {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--k1);
+}
+
+.detail__cover {
+  margin: 0 0 40px;
+}
+.detail__cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+}
+
+.detail__video {
+  margin: 0 0 40px;
+}
+.detail__video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--k1);
+  border: 1px solid var(--line);
+}
+.detail__video figcaption,
+.detail__video-note {
+  display: block;
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--k4);
+}
+.detail__video-link {
+  margin: 0 0 40px;
+  padding: 22px 24px;
+  border: 1px solid var(--k1);
+  font-size: 17px;
+}
+.detail__video-link a {
+  color: var(--k1);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 2px solid var(--red);
+}
+.detail__video-link a:hover {
+  color: var(--red);
+}
+
+.detail__download {
+  margin: 40px 0 0;
+}
+.detail__download a {
+  display: inline-block;
+  padding: 12px 22px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--on-red);
+  background: var(--k1);
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.detail__download a:hover {
+  background: var(--red);
+}
+
+.detail__end {
+  display: flex;
+  gap: 24px;
+  margin: 72px 0 0;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+/* ============================================================
+   正文（.prose）
+   ------------------------------------------------------------
+   正文宽度单独收窄到 62ch：标题可以撑满，正文超过 62 个字符一行眼睛会串行。
+   行高 1.85 是中文长文里比较舒服的档，再高就散了。
+   ============================================================ */
+.prose {
+  max-width: 62ch;
+}
+.prose__p {
+  margin: 0 0 22px;
+  font-size: 17px;
+  line-height: 1.85;
+  color: var(--k2);
+}
+.prose__h2 {
+  margin: 56px 0 20px;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: var(--k1);
+}
+.prose__h3 {
+  margin: 40px 0 14px;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--k1);
+}
+.prose__ul {
+  margin: 0 0 22px;
+  padding-left: 0;
+  list-style: none;
+}
+.prose__ul li {
+  position: relative;
+  padding-left: 22px;
+  margin-bottom: 10px;
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--k2);
+}
+.prose__ul li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 12px;
+  width: 8px;
+  height: 2px;
+  background: var(--red);
+}
+.prose__quote {
+  margin: 32px 0;
+  padding: 4px 0 4px 22px;
+  border-left: 3px solid var(--red);
+  font-size: 18px;
+  line-height: 1.75;
+  color: var(--k1);
+}
+.prose__hr {
+  margin: 48px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.prose__red {
+  color: var(--red);
+  font-weight: 700;
+}
+.prose__cyan {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+/* 窄屏：目录行改两行（标题一行、meta 一行），箭头仍在右侧 */
+@media (max-width: 760px) {
+  .idx__inner,
+  .detail__inner {
+    padding-top: 88px;
+    padding-bottom: 64px;
+  }
+  .idx__title {
+    font-size: 40px;
+  }
+  .idx__link {
+    grid-template-columns: 40px 1fr 24px;
+    gap: 12px 16px;
+    padding: 20px 0;
+  }
+  .idx__meta {
+    grid-column: 2 / 3;
+    margin-top: 4px;
+  }
+  .idx__arrow {
+    grid-column: 3 / 4;
+    grid-row: 1 / 2;
+  }
+  .detail__title {
+    font-size: 34px;
+  }
+  .detail__lead {
+    font-size: 17px;
+  }
+  .detail__meta-row {
+    grid-template-columns: 80px 1fr;
+  }
+  .prose__p,
+  .prose__ul li {
+    font-size: 16px;
+  }
+  .prose__h2 {
+    font-size: 24px;
+  }
+}
