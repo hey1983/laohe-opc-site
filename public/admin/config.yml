@@ -107,7 +107,7 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "纯文本存盘。支持 ## 小标题 / ### 小标题 / - 列表 / > 引用 / --- 分隔线。想变红写 *文字*，想变青写 **文字**。"
+        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`。"
       - name: cover
         label: 封面图（可选）
         widget: image
@@ -158,7 +158,7 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "纯文本存盘。支持 ## 小标题 / - 列表 / > 引用 / --- 分隔线。想变红写 *文字*，想变青写 **文字*。"
+        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`。"
       - name: cover
         label: 封面图（可选）
         widget: image
@@ -220,7 +220,7 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "纯文本存盘。支持 ## 小标题 / ### 小标题 / - 列表 / > 引用 / --- 分隔线。想变红写 *文字*，想变青写 **文字**。空行分段。"
+        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`。"
       - name: cover
         label: 封面图（可选）
         widget: image
@@ -293,7 +293,7 @@ collections:
 singletons:
   # ---------------------------------------------------------- 站点设置
   - name: site
-    label: 站点设置（微信号 / 二维码 / 域名）
+    label: 微信号 / 二维码 / 网站标题
     file: content/site.yml
     format: yaml
     icon: settings
@@ -301,7 +301,7 @@ singletons:
       - name: wechat
         label: 微信号
         widget: string
-        hint: "全站所有 `{id}` 都换成这个值：屏 7 卡片、复制按钮、屏 8 落款。改完重新 build 一起变。"
+        hint: "全站所有 `{id}` 都换成这个值：常见问题那张卡、复制按钮、结尾落款。改完一起变。"
       - name: qrSrc
         label: 二维码图
         widget: image
@@ -339,7 +339,7 @@ singletons:
     fields:
       # ------------------------------------------------------------ 1 · 屏 6 价格
       - name: services
-        label: 屏 6 · 三条路（价格写这里，改得最勤）
+        label: 价格 · 三张卡（改得最勤）
         widget: object
         fields:
           - name: title
@@ -411,7 +411,7 @@ singletons:
 
       # ------------------------------------------------------------ 2 · 屏 7 微信号
       - name: faq
-        label: 屏 7 · 掏钱之前（微信号在这里）
+        label: 常见问题 + 微信号
         widget: object
         fields:
           - name: title
@@ -441,7 +441,7 @@ singletons:
               - name: id
                 label: 锚点 id
                 widget: string
-                hint: "首屏按钮和屏 6 三个按钮的 href 都指向 #wechat，改这里就得同时改那四处。"
+                hint: "首屏按钮和价格区三个按钮都指向 #wechat。改这里要同时改那四处。"
               - name: title
                 label: 两行大字
                 widget: list
@@ -468,7 +468,7 @@ singletons:
 
       # ------------------------------------------------------------ 3 · 屏 1 首屏
       - name: hero
-        label: 屏 1 · 首屏
+        label: 首屏（最上面那屏）
         widget: object
         fields:
           - name: identity
@@ -500,7 +500,7 @@ singletons:
                   label: 一列
                   widget: string
               - name: plain
-                label: 读屏 / SEO 用的一行原文
+                label: 给读屏软件和搜索引擎的一行原文
                 widget: string
                 hint: "必须和上面两列拼起来一字不差（去掉 [ ] 之后）。读屏软件和搜索引擎只读这一行。"
           - name: subhead
@@ -594,7 +594,7 @@ singletons:
 
       # ------------------------------------------------------------ 4 · 屏 8 金句
       - name: quote
-        label: 屏 8 · 金句
+        label: 结尾金句
         widget: object
         fields:
           - name: lines
@@ -624,7 +624,7 @@ singletons:
 
       # ------------------------------------------------------------ 5 · 页脚
       - name: footer
-        label: 页脚
+        label: 页脚（备案号在这）
         widget: object
         fields:
           - name: name
@@ -633,7 +633,7 @@ singletons:
           - name: copyright
             label: 版权行
             widget: string
-            hint: "备案号还没下来，现在是 2026XXXXXX 占位。下来了改这里。"
+            hint: "已经填的是真备案号。只有换主体才动这里。"
           - name: links
             label: 社交平台
             widget: list
@@ -651,8 +651,9 @@ singletons:
 
       # ------------------------------------------------------------ 6 · 屏 2 架构
       - name: arch
-        label: 屏 2 · OPC 架构（一年改一次）
+        label: ⚠️ 组织架构图（一年才改一次，别动）
         widget: object
+        collapsed: true
         fields:
           - name: id
             label: 锚点 id
@@ -751,7 +752,7 @@ singletons:
 
       # ------------------------------------------------------------ 7 · 屏 3/4/5 标题
       - name: tools
-        label: 屏 3 · 工具（标题）
+        label: 工具区 · 大标题
         widget: object
         hint: "三张卡的内容在左边「工具」集合里，这里只放屏标题。"
         fields:
@@ -774,7 +775,7 @@ singletons:
             widget: string
 
       - name: works
-        label: 屏 4 · 作品（标题）
+        label: 作品区 · 大标题
         widget: object
         hint: "三张卡的内容在左边「作品」集合里，这里只放屏标题。"
         fields:
@@ -795,7 +796,7 @@ singletons:
             widget: string
 
       - name: feed
-        label: 屏 5 · 内容流（标题）
+        label: 文章区 · 大标题
         widget: object
         hint: "三条内容在左边「文章」集合里，这里只放屏标题。"
         fields:
@@ -817,8 +818,9 @@ singletons:
 
       # ------------------------------------------------------------ 8 · 站名与导航
       - name: site
-        label: 站名与导航（基本不用动）
+        label: 站名与导航（基本不动）
         widget: object
+        collapsed: true
         fields:
           - name: brand
             label: 品牌名
