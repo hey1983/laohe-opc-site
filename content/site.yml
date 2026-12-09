@@ -11,21 +11,8 @@
 #   domain 空 → 不出 canonical（本地预览时是对的）
 # ============================================================
 
-# 真实微信号。全站 {id} 占位符都替换成这个值。
-# TODO(素材)：现在还是设计稿上的号
-wechat: "laohe-opc"
-
-# TODO(素材)
-email: ""
-
-# 二维码图。后台传图后会自动写回 /uploads/xxx.png
-# TODO(素材)
-qrSrc: ""
-qrAlt: "老何的微信二维码，扫码加好友"
-
-# TODO(素材)：正式域名，例如 https://laohe-opc.com
-domain: ""
-
-# 浏览器标签页与搜索结果里的标题 / 摘要，不进页面正文
+wechat: "heyuan8311"
+qrSrc: "/uploads/IMG_4052 2.jpg"
+qrAlt: "加老何，聊聊天"
 title: "老何OPC"
-description: "我没有团队，我有一套 AI。十个部门挂在一个人墙上，九个 AI 在值班。这里放我的工序、工具、作品和合作。"
+description: "老何OPC：驱动内容+产品的双轮"
