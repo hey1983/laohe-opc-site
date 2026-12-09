@@ -3,7 +3,7 @@ import { getTools } from "@/lib/content";
 import { IndexList } from "@/components/detail/IndexList";
 
 export const metadata: Metadata = {
-  title: "工具 · 老何 · OPC",
+  title: "工具",
   description: "把工序做成能跑的东西：Skills、模板、方法论。",
 };
 

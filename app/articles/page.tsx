@@ -3,7 +3,7 @@ import { getArticles } from "@/lib/content";
 import { IndexList } from "@/components/detail/IndexList";
 
 export const metadata: Metadata = {
-  title: "文章 · 老何 · OPC",
+  title: "文章",
   description: "一个人开公司的复盘、方法和踩过的坑。",
 };
 

@@ -26,7 +26,9 @@ export async function generateMetadata({
   if (!work) return { title: "作品不存在" };
 
   return {
-    title: `${work.title} · 老何 · OPC`,
+    // 只给页面名，后缀由 layout 的 title.template 统一加。
+    // 这里再手写一次「· 老何 · OPC」会被模板再包一层，变成「A · 老何 · OPC｜老何 · OPC」。
+    title: work.title,
     description: stripMarkup(work.summary),
   };
 }

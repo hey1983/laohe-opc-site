@@ -20,7 +20,8 @@ export async function generateMetadata({
   if (!article) return { title: "文章不存在" };
 
   return {
-    title: `${article.title} · 老何 · OPC`,
+    // 只给页面名，后缀交给 layout 的 title.template（同 works 详情页）
+    title: article.title,
     description: stripMarkup(article.excerpt || article.body.slice(0, 80)),
   };
 }

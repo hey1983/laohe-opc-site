@@ -20,7 +20,8 @@ export async function generateMetadata({
   if (!tool) return { title: "工具不存在" };
 
   return {
-    title: `${tool.title} · 老何 · OPC`,
+    // 只给页面名，后缀交给 layout 的 title.template（同 works 详情页）
+    title: tool.title,
     description: stripMarkup(tool.summary),
   };
 }

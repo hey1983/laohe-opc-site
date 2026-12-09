@@ -3,7 +3,7 @@ import { getWorks } from "@/lib/content";
 import { IndexList } from "@/components/detail/IndexList";
 
 export const metadata: Metadata = {
-  title: "作品 · 老何 · OPC",
+  title: "作品",
   description: "一个人做出来的东西：账号体系、生产工具、内容作品。",
 };
 

@@ -48,7 +48,9 @@ const settings = getSite();
 export const metadata: Metadata = {
   title: {
     default: settings.title,
-    template: `%s｜${brand.brand} · ${brand.brandMark}`,
+    // 子页标题统一「页面名｜老何OPC」。品牌名不再走 brand 变量拼接 ——
+    // 老何 2026-12-09 定了标签页就叫「老何OPC」，一处改全站跟着变。
+    template: `%s｜老何OPC`,
   },
   description: settings.description,
   applicationName: `${brand.brand} · ${brand.brandMark}`,
