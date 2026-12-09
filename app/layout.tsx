@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+// 瑞士版覆盖层：必须在 globals.css 之后，靠同特异性后者胜来换皮。
+// 删掉这一行就退回 v2，其他一个字不用动。
+import "./swiss.css";
 import { getHome, getSite } from "@/lib/content";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";

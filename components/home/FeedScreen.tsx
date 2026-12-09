@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Article, Home } from "@/lib/content";
+import { ScreenCap } from "@/components/home/ScreenCap";
 
 /**
  * 屏 5 · 内容流（整屏沉一档：p2）
@@ -27,10 +28,11 @@ export function FeedScreen({
   return (
     <section className="screen screen--sunk">
       <div className="wrap">
-        <div className="cap">
-          <h2>{block.title}</h2>
-          <p>{block.desc}</p>
-        </div>
+        <ScreenCap
+          title={block.title}
+          desc={block.desc}
+          en={`WRITING\nLATEST 3`}
+        />
 
         <div>
           {articles.map((article) => (

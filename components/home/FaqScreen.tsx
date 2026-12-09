@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import { getSite, type Home } from "@/lib/content";
 import { CopyWeChat } from "@/components/cta/CopyWeChat";
+import { ScreenCap } from "@/components/home/ScreenCap";
 
 /**
  * 屏 7 · 掏钱之前：左 FAQ 8 栏 + 右二维码卡 4 栏
@@ -18,10 +19,11 @@ export function FaqScreen({ block }: { block: Home["faq"] }) {
   return (
     <section className="screen">
       <div className="wrap">
-        <div className="cap">
-          <h2>{block.title}</h2>
-          <p>{block.desc}</p>
-        </div>
+        <ScreenCap
+          title={block.title}
+          desc={block.desc}
+          en={`FAQ\nBEFORE YOU PAY`}
+        />
 
         <div className="g12 close">
           <div className="c8 faq">

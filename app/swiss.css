@@ -1,0 +1,680 @@
+/* ============================================================================
+   瑞士版视觉层（Swiss / International Typographic Style）
+   ----------------------------------------------------------------------------
+   唯一视觉基准：_瑞士方向/swiss-full.html（自包含原型，八屏全部验过）
+
+   这个文件是**覆盖层**，在 globals.css 之后加载。
+   只改视觉，不动内容、不动信息架构、不删任何一个字。
+
+   三条改变：
+     1. 字体：显示层从宋体改成超粗黑体（--font-serif 指向无衬线，一处生效）
+     2. 色阶：纸更暖灰、墨更纯黑、红更亮（#C8102E → #E2231A）
+     3. 结构语言：超大编号 01–08、屏头三列 grid、编号当版面元素用
+
+   不改变的四条：
+     1. 八屏顺序与每屏的内容字段（content/ 一个字没动）
+     2. 窄屏文档流那套规则（@media ≤1023 由 globals.css 负责，本文件只补差异）
+     3. 无障碍：中文地板 12px、红底小字对比度 ≥4.5、焦点环
+     4. 类名契约（组件不用为换皮改 DOM，除首屏与架构屏两处结构调整）
+
+   ⚠️ 覆盖顺序：本文件必须在 globals.css 之后 import。
+   ========================================================================== */
+
+:root {
+  /* ---- 纸阶：原 #F5F0DF 偏黄，瑞士版压成暖灰，跟参考图同一档 ---- */
+  --p0: #f8f5ed; /* 卡面 · 浮起 */
+  --p1: #f1eee6; /* 页面底色 */
+  --p2: #ded7c6; /* 沉一级 */
+  --p3: #d8d1c1; /* 沉两级：图位 */
+  --p4: #b8b0a0; /* 结构件 */
+
+  /* ---- 墨阶：从带褐的暖墨改成中性墨 ---- */
+  --k1: #0e0e0c;
+  --k2: #3a3a35;
+  --k3: #5a5a52;
+  --k4: #6e6a60;
+
+  --line: #cfc8b8;
+  --line-2: #e0dacb;
+
+  /* ---- 红：瑞士红，比原来的胭脂红亮一档 ---- */
+  --red: #e2231a;
+  --red-deep: #b71a13;
+  --teal: #1e6b58;
+  --teal-b: #45d6a6;
+
+  --on-ink: #f1eee6;
+  --on-ink-2: #a8a296;
+  --on-ink-3: #8c8471;
+  --on-red: #ffffff;
+
+  /* ---- 字体：显示层改黑体 ----
+     globals.css 里所有大字号都挂 var(--font-serif)（宋体文件）。
+     这里把它指到无衬线，一处生效，不用逐个类改。
+     宋体文件仍留在 layout 里加载，将来想切回只需删这一行。 */
+  --font-serif: var(--font-noto), "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei",
+    sans-serif;
+
+  /* ---- 字号阶梯：瑞士版的顶端比 v2 更狠 ---- */
+  --fs-h1: 76px; /* 竖排主张（v2 是 88，但 v2 那列在 right 96，这版在 right 64） */
+  --fs-lat: 62px; /* 竖排里的 AI（和汉字同高，不撑破列宽） */
+  --fs-d2: 68px; /* 金句（v2 是 80，这版两行更整） */
+  --fs-h2: 56px; /* 屏标题：60px 时「一个公司该有十块牌子，我一个人挂」16 字会折出一行只有一个「挂」 */
+  --fs-num: 88px;
+
+  /* ---- 首屏坐标（原型的数，与 v2 完全不同，是这版重排的根） ---- */
+  --vcol-right-a: 64px;
+  --vcol-right-b: 152px;
+}
+
+/* ============================================================
+   屏容器：去掉分隔线，靠底色差分区
+   ============================================================ */
+.screen {
+  border-bottom: 0;
+}
+.screen--sunk {
+  background: var(--p2);
+}
+.screen--red {
+  background: var(--red);
+}
+.screen--ink {
+  background: var(--k1);
+  color: var(--on-ink);
+}
+
+/* ============================================================
+   屏头：v2 是「章号 + 标题 + 说明」竖排堆叠，
+   瑞士版改成三列 grid —— 超大编号 / 标题 / 右侧英文栏
+   ------------------------------------------------------------
+   为什么用 grid：flex 下 h2 不受宽度约束会把左边编号压住。
+   minmax(0,1fr) 才能让长标题自己折行。
+   ============================================================ */
+.wrap {
+  padding: 72px var(--pad) 44px;
+}
+.cap {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) 168px;
+  gap: 36px;
+  align-items: start;
+  margin-bottom: 0;
+  padding-bottom: 44px;
+}
+/* 章号：v2 是 12px 灰字 + 96px 细线，瑞士版做成 76px 红数字 */
+.cap::before {
+  counter-increment: chap;
+  content: "0" counter(chap);
+  display: block;
+  height: auto;
+  margin-bottom: 0;
+  padding-left: 0;
+  background-image: none;
+  font-family: var(--font-mono);
+  font-size: 76px;
+  font-weight: 900;
+  line-height: 0.82;
+  letter-spacing: -0.05em;
+  color: var(--red);
+  padding-top: 2px;
+}
+.cap h2 {
+  font-size: var(--fs-h2);
+  line-height: 1.1;
+}
+.cap p {
+  margin-top: 18px;
+  max-width: none;
+  font-size: 17px;
+  line-height: 1.75;
+  letter-spacing: 0.02em;
+  color: var(--k2);
+}
+/* 短标题（「我的作品」四个字）放大一档，否则 60px 撑不满一行显小 */
+.cap--big h2 {
+  font-size: 84px;
+  line-height: 1;
+}
+/* 屏头右侧英文栏：装饰性标签，不是正文，所以在组件里写死 */
+.cap__en {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  line-height: 1.9;
+  color: var(--k3);
+  text-align: right;
+  padding-top: 14px;
+}
+.screen--ink .cap h2 {
+  color: var(--p1);
+}
+.screen--ink .cap p {
+  color: var(--on-ink-2);
+}
+.screen--ink .cap__en {
+  color: var(--on-ink-3);
+}
+.screen--red .cap::before,
+.screen--red .cap h2,
+.screen--red .cap p,
+.screen--red .cap__en {
+  color: #fff;
+}
+
+/* ============================================================
+   屏 1 · 首屏
+   ============================================================ */
+.hero {
+  height: 900px;
+}
+/* v2 那条 1440×208 的红带整块拿掉。瑞士版不用满版色带开场，
+   红只出现在三处：编号、竖排里的「一套」、右侧那根竖条。 */
+.hero::after {
+  display: none;
+}
+
+.who {
+  top: 132px;
+  align-items: flex-start;
+  gap: 20px;
+}
+.who__name {
+  font-size: 30px;
+  letter-spacing: 0.02em;
+}
+.who__desc {
+  margin-top: 10px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+  color: var(--k2);
+}
+
+/* 右上那根竖条：v2 是 1px 淡线（装帧线），瑞士版改成 52px 实心红块 */
+.hero__rule {
+  right: 268px;
+  top: 120px;
+  width: 52px;
+  height: 380px;
+  background: var(--red);
+  opacity: 1;
+}
+
+/* 竖排主张：逐字块方案保留（比 writing-mode 稳），只换字号与位置 */
+.vcol {
+  top: 120px;
+  font-size: var(--fs-h1);
+  line-height: 1.1;
+}
+.vcol--a {
+  right: var(--vcol-right-a);
+}
+.vcol--b {
+  right: var(--vcol-right-b);
+}
+/* AI 两个字母：竖排里不能各占一格摞起来，压进一个汉字宽的方格里横排 */
+.vcol__lat {
+  font-size: var(--fs-lat);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  padding: 2px 0;
+}
+/* 「一套」的双框：瑞士版不画框，改用红字 —— 框是装帧，红是强调，只留一个 */
+.vcol__brk {
+  border-left: 0;
+  border-right: 0;
+  padding: 0;
+  margin: 0;
+  color: var(--red);
+}
+
+/* 竖排小字：v2 在 right 376，会被新的红条压住，挪到红条左侧 */
+.smv {
+  top: 120px;
+  right: 344px;
+  font-size: 14px;
+  line-height: 2;
+  letter-spacing: 0.1em;
+  color: var(--k3);
+}
+
+/* 三行事实：v2 是浮起白卡，瑞士版做成表格式 —— 上下双线、编号打头 */
+.facts {
+  top: 276px;
+  width: 700px;
+  display: block;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.facts li {
+  /* 三列：编号（::before）/ 数字 / 文字。
+     写成两列会让 .t 掉到第二行的 38px 格子里，每行只放得下一个字。 */
+  display: grid;
+  grid-template-columns: 38px auto 1fr;
+  gap: 16px;
+  align-items: baseline;
+  padding: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--k2);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.facts li:first-child {
+  border-top: 1px solid var(--k2);
+}
+.facts li:last-child {
+  border-bottom: 1px solid var(--k2);
+}
+/* 编号：v2 没有这个节点，组件里用 ::before 生成，不改 DOM */
+.facts li::before {
+  counter-increment: fact;
+  content: "0" counter(fact);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+.facts {
+  counter-reset: fact;
+}
+.facts .n {
+  display: inline;
+  min-width: 0;
+  font-family: var(--font-sans);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  color: var(--k1);
+}
+.facts .t {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--k1);
+}
+.facts .note {
+  display: none;
+}
+
+.btns {
+  top: 548px;
+}
+.btn {
+  height: 48px;
+  padding: 0 26px;
+  background: var(--k1);
+  color: var(--p1);
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.btns__link {
+  font-size: 15px;
+  font-weight: 700;
+  border-bottom: 2px solid var(--k1);
+}
+
+.seal {
+  display: block;
+  right: var(--pad);
+  top: 648px;
+  width: 230px;
+  text-align: right;
+}
+.seal__mark {
+  display: block;
+  width: auto;
+  height: auto;
+  writing-mode: horizontal-tb;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: var(--k1);
+  background: transparent;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.seal__text {
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--k2);
+}
+
+/* ============================================================
+   底部信息条：v2 是红带里的三行，瑞士版改成顶部一条线 + 两行
+   ============================================================ */
+.archbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: auto;
+  bottom: 0;
+  height: 108px;
+  padding: 18px var(--pad) 16px;
+  border-top: 1px solid var(--k1);
+  background: transparent;
+  color: var(--k1);
+  display: block;
+}
+.archbar__row {
+  display: flex;
+  align-items: baseline;
+  gap: 24px;
+}
+.archbar__row + .archbar__row {
+  margin-top: 6px;
+}
+.archbar__title {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  color: var(--k1);
+}
+.archbar__title em {
+  color: var(--red);
+  font-style: normal;
+  font-size: 1em;
+  padding: 0;
+  border-bottom: 0;
+}
+.archbar__meta {
+  margin-left: auto;
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+}
+.archbar__date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--k3);
+}
+.archbar__link {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--k1);
+  border-bottom: 1px solid var(--k1);
+}
+.archbar__deps {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--k3);
+}
+.archbar__aside {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  color: var(--k3);
+}
+.archbar__foot {
+  display: none;
+}
+
+/* ============================================================
+   屏 2 · 架构（墨底）
+   ------------------------------------------------------------
+   这屏的论证结构是「左边是常规公司要招的人，右边是同一套牌子谁在干」。
+   所以底色不能一直用纸 —— 换到墨上，左右两边才能靠「面的虚实」说话：
+     左列 .cell = 虚线框、无填充 → 空位（人没有）
+     右列 .rc   = 比底色亮一档的实心块 → 填上了（谁在干）
+   ============================================================ */
+.screen--arch {
+  background: var(--k1);
+  color: var(--on-ink);
+}
+.screen--arch .cap h2 {
+  color: var(--p1);
+}
+.screen--arch .cap p {
+  color: var(--on-ink-2);
+}
+.screen--arch .cap__en {
+  color: var(--on-ink-3);
+}
+
+/* 组名 + 通栏线：墨底上压一档，线用极暗的灰，只做分隔不做装饰 */
+.screen--arch .sect__label {
+  color: var(--on-ink-2);
+}
+.screen--arch .sect__label::after {
+  background: #2e2e2a;
+}
+
+/* 左列：空缺位。虚线是「还没挂牌」，不是「坏了的框」 */
+.screen--arch .cell {
+  border: 1px dashed #3a3a35;
+  background: transparent;
+}
+.screen--arch .cell__name {
+  /* #8C8471 压墨底 = 5.04:1。再暗一档就到 3.6，正文过不了线 */
+  color: var(--on-ink-3);
+}
+/* 总经理那格例外：这一个人在，所以是实线 + 微亮底 */
+.screen--arch .cell--strong {
+  border-style: solid;
+  border-color: #4a4a44;
+  background: rgba(255, 255, 255, 0.035);
+}
+.screen--arch .cell--strong .cell__name {
+  color: var(--on-ink-2);
+}
+
+/* 右列：填上了。状态条走 inset 阴影，不占布局（border 会推字，同组内左缘会抖 1px） */
+.screen--arch .rc {
+  border: 1px solid #2e2e2a;
+  background: #1a1a18;
+  box-shadow: inset 3px 0 0 var(--teal-b);
+}
+.screen--arch .rc__name {
+  color: var(--p1);
+}
+.screen--arch .rc__who {
+  color: var(--on-ink-2);
+}
+.screen--arch .rc__who b {
+  color: var(--teal-b);
+}
+/* 红 = 我的名字在这一格（总经理、招聘部）。墨底上要用亮红，
+   --red (#E2231A) 压 #1A1A18 只有 4.4:1，差一点点，换成 #FF4F42 = 5.36:1 */
+.screen--arch .rc--me {
+  box-shadow: inset 3px 0 0 var(--red);
+}
+.screen--arch .rc--me .rc__name {
+  color: #ff4f42;
+}
+
+/* 员工名单 */
+.screen--arch .staff {
+  border: 1px solid #2e2e2a;
+  background: transparent;
+}
+.screen--arch .staff__title {
+  color: var(--p1);
+}
+.screen--arch .staff__note,
+.screen--arch .staff__key {
+  color: var(--on-ink-3);
+}
+.screen--arch .staff__members {
+  color: var(--p1);
+}
+
+/* 屏头文字容器：grid 第二列。标题太长时靠 minmax(0,1fr) 自己折行 */
+.cap__txt {
+  min-width: 0;
+}
+
+/* ============================================================
+   屏 4 · 我的作品
+   ------------------------------------------------------------
+   v2 用「主卡白面 / 次卡沉面」分级，两张卡一白一灰并排看着像两张不同性质的东西。
+   瑞士版取消这个分级：两张都是纸面 + 实线，图位换成深色块 —— 主次靠图说话。
+   ============================================================ */
+.card--case,
+.card--sub {
+  background: var(--p0);
+  border: 1px solid var(--k1);
+  border-radius: 0;
+  box-shadow: none;
+}
+.card__head {
+  border-bottom: 0;
+  background: transparent;
+  padding-bottom: 0;
+}
+.card__head .no {
+  font-family: var(--font-mono);
+  font-weight: 900;
+  color: var(--red);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+/* 图位：虚线框是「缺素材」的提示，但也让卡片显得虚。
+   改成深色实心块，白字标尺寸 —— 图没到，位置和气场先在。 */
+.card__ph {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 20px 24px;
+  border: 0;
+  background: #1a1a18;
+  color: rgba(241, 238, 230, 0.72);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+.card__desc {
+  color: var(--k2);
+}
+.card__more {
+  border-bottom: 2px solid var(--k1);
+}
+
+/* ============================================================
+   屏 5 · 内容流
+   ------------------------------------------------------------
+   v2 的列序是「日期 / 分类 / 标题 / 读」，日期打头像台账。
+   瑞士版改成「编号·分类 → 标题 → 日期 → 读」，标题回到第二列当主角。
+   用 order 重排，不动 DOM。
+   ============================================================ */
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: 26px;
+  padding: 30px 0;
+  border-top: 1px solid var(--k2);
+  counter-increment: feed;
+}
+.row:last-child {
+  border-bottom: 1px solid var(--k2);
+}
+.feed,
+.row:first-child {
+  counter-reset: feed;
+}
+.row__cat {
+  order: 1;
+  flex: 0 0 92px;
+  padding-bottom: 0;
+  border-bottom: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--red);
+}
+.row__cat::before {
+  content: "0" counter(feed) " · ";
+}
+.row__title {
+  order: 2;
+  flex: 1;
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.34;
+  letter-spacing: -0.01em;
+}
+.row__date {
+  order: 3;
+  flex: 0 0 118px;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: right;
+  color: var(--k3);
+}
+.row__go {
+  order: 4;
+  flex: 0 0 52px;
+  font-size: 13px;
+  text-align: right;
+  color: var(--k1);
+  font-weight: 700;
+}
+/* 屏 5 的沉纸底：v2 在屏内又铺了一层更深的底，导致屏头浅、正文深。
+   统一让整屏一个底色，深浅只靠屏与屏之间换。 */
+.screen--sunk .cap,
+.screen--sunk .wrap {
+  background: transparent;
+}
+
+/* ============================================================
+   导航：v2 是小字 + 大留白，瑞士版加重字重、收字距，让它像一条刊头
+   ============================================================ */
+.nav {
+  top: 28px;
+  align-items: baseline;
+}
+.nav__brand {
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+}
+.nav__mark {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  color: var(--k3);
+}
+.nav__list {
+  gap: 26px;
+  font-size: 14px;
+}
+.nav__list a {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.nav__list a:hover {
+  border-bottom-color: var(--red);
+  color: var(--red);
+}
+
+/* ============================================================
+   页脚：墨底，字重加固，等宽小字放开字距
+   ============================================================ */
+.foot {
+  /* 屏 8 是墨底，页脚接着它往下走，必须自己也是墨 —— 写 transparent 会露出
+     .page 的纸色，墨屏底下突然接一条浅色带，像断页。 */
+  background: var(--k1);
+  border-top: 1px solid #2e2e2a;
+}
+.foot__name {
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.foot__links {
+  gap: 20px;
+}
+.foot__links a,
+.foot__links span {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}

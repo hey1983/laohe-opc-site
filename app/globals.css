@@ -347,6 +347,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--gutter);
   }
+  /* 屏 4 只有两件作品：两列各占一半，卡片更宽，图能放大 */
+  .g3--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
   /* 全站唯一按钮规格：显式 height，不靠 padding 累加 */
   .btn {
@@ -604,7 +608,7 @@
     display: flex;
     align-items: baseline;
     gap: var(--sp-3);
-    padding: var(--sp-2) 0;
+    padding: var(--sp-1) 0;
     border-top: 1px solid var(--line-2);
     font-size: var(--fs-b3);
     line-height: 1.5;
@@ -1121,6 +1125,14 @@
   .card--sub .card__sub,
   .card--sub .card__ph {
     color: var(--k3);
+  }
+  /* 纯作品卡（frontmatter 里没给数字）：没有 88px 的大数字撑视觉，
+     改由 30px 宋体标题顶上来，图从 136 放到 240，整张卡的重量往下压。 */
+  .card--text .card__name {
+    margin-top: var(--sp-3);
+  }
+  .card--text .card__ph {
+    height: 240px;
   }
 }
 

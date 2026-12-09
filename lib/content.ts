@@ -144,8 +144,11 @@ const TOOL_SPEC: Record<string, Rule> = {
 
 const WORK_SPEC: Record<string, Rule> = {
   title: "string",
-  metric: "string",
-  metricNote: "string",
+  // 数字是可选的：纯作品卡（只有作品名和一句话）没有可数的东西，空着走另一种版式。
+  metric: "string?",
+  // 数字出处是可选：首页三张卡按站主要求只留「数字 + 名词 + 一句话」，
+  // 没有截止日可标的那张就空着，组件不渲染这一行。
+  metricNote: "string?",
   placeholder: "string",
   order: "number",
   summary: "string",
@@ -166,7 +169,7 @@ const COURSE_SPEC: Record<string, Rule> = {
   priceUnit: "string?",
   summary: "string",
   order: "number",
-  stages: "array",
+  stages: "array?",
 };
 
 /** 按点路径取值： "hero.headline.plain" → data.hero.headline.plain */
@@ -276,7 +279,7 @@ export type Home = {
     identity: { name: string; lines: string[] };
     headline: { columns: string[]; plain: string };
     subhead: string;
-    facts: Array<{ text: string; note: string }>;
+    facts: Array<{ text: string; note?: string }>;
     primaryCta: Cta;
     secondaryCta: Cta;
     seal: { mark: string; lines: string[] };
@@ -407,8 +410,8 @@ export type Tool = {
 export type Work = {
   slug: string;
   title: string;
-  metric: string;
-  metricNote: string;
+  metric?: string;
+  metricNote?: string;
   placeholder: string;
   order: number;
   summary: string;
@@ -431,7 +434,7 @@ export type Course = {
   priceUnit: string;
   summary: string;
   order: number;
-  stages: Array<{ name: string; deliverable: string }>;
+  stages?: Array<{ name: string; deliverable: string }>;
 };
 
 /* ------------------------------------------------------------------ */
@@ -476,7 +479,7 @@ export function getHome(): Home {
 
 export const getTools = () => readCollection<Tool>("tools", TOOL_SPEC);
 export const getWorks = () => readCollection<Work>("works", WORK_SPEC);
-export const getCourses = () => readCollection<Course>("courses", COURSE_SPEC);
+export const getCourses = () => readCollection<Course>("cooperation", COURSE_SPEC);
 
 /** 文章按日期倒序（同一月按 order），首页只取前三条 */
 export function getArticles(): Array<Article & { slug: string }> {
@@ -496,7 +499,7 @@ const STATIC_ROUTES: RouteEntry[] = [
   { path: "works", title: "作品" },
   { path: "articles", title: "文章" },
   { path: "tools", title: "工具" },
-  { path: "courses", title: "课程" },
+  { path: "cooperation", title: "合作" },
   { path: "about", title: "关于老何" },
 ];
 
@@ -507,6 +510,6 @@ export function getAllRoutes(): RouteEntry[] {
     ...getWorks().map((w) => ({ path: `works/${w.slug}`, title: w.title })),
     ...getArticles().map((a) => ({ path: `articles/${a.slug}`, title: a.title })),
     ...getTools().map((t) => ({ path: `tools/${t.slug}`, title: t.title })),
-    ...getCourses().map((c) => ({ path: `courses/${c.slug}`, title: c.title })),
+    ...getCourses().map((c) => ({ path: `cooperation/${c.slug}`, title: c.title })),
   ];
 }

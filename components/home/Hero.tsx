@@ -58,7 +58,10 @@ function tokenizeColumn(column: string): Chunk[] {
  * 万一起头不是数字（后台改文案时不慎删了数字），整句退回 .t，不凭空造一个 0。
  */
 function splitFact(text: string): { num: string; rest: string } {
-  const match = /^([\d.]+)\s+([\s\S]+)$/.exec(text.trim());
+  // 「N 个」里的 N 也要算数字，否则三行里两行数字放大、一行不放大，看着像漏了。
+  // 单位（个 / 套）跟着数字一起放大，不然「1」和「个」中间隔着一道 44px 的空，
+  // 读起来像是两件事。
+  const match = /^((?:\d+(?:\.\d+)?|N)\s*[个套]?)\s+([\s\S]+)$/.exec(text.trim());
   if (!match) return { num: "", rest: text };
   return { num: match[1], rest: match[2] };
 }
@@ -136,7 +139,7 @@ export function Hero({ hero }: { hero: Home["hero"] }) {
             <li key={fact.text}>
               {num ? <span className="n">{num}</span> : null}
               <span className="t">{rest}</span>
-              <span className="note">{fact.note}</span>
+              {fact.note ? <span className="note">{fact.note}</span> : null}
             </li>
           );
         })}

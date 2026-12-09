@@ -126,11 +126,13 @@ collections:
       - name: metric
         label: 关键数字
         widget: string
-        hint: "卡片上那个大号数字，例如「3.7 万粉」「3 个月」。带单位，别只写数字。"
+        required: false
+        hint: "卡片上那个大号数字，例如「1 个」「N 个」「2 套」。没有数字就留空，卡片会自动改成标题放大的版式。"
       - name: metricNote
         label: 数字出处
         widget: string
-        hint: "数字底下的那小字。必须有，站上的规矩是「没有出处的数字不写」。"
+        required: false
+        hint: "数字底下的那小字，比如「截至 2026-11-05」。没有可标的就空着，卡片不留空行。"
       - name: placeholder
         label: 配图占位字
         widget: string
@@ -190,20 +192,20 @@ collections:
         required: false
         hint: "纯文本，原样存盘、不转 HTML。Markdown 语法可以写，等详情页开工再渲染。"
 
-  # ---------------------------------------------------------------- 课程
-  - name: courses
-    label: 课程
-    label_singular: 课程
-    folder: content/courses
+  # ---------------------------------------------------------------- 合作
+  - name: cooperation
+    label: 合作
+    label_singular: 合作
+    folder: content/cooperation
     extension: md
     format: frontmatter
-    icon: school
-    description: "课程详情用。首页第 6 屏那张课程卡读的是 home.yml 的 services.cards[0]，不是这里。"
+    icon: handshake
+    description: "合作页的三块：线下工作坊、会员、商务合作。首页第 6 屏读的是 home.yml 的 services.cards，不是这里。"
     fields:
       - name: title
-        label: 课程名
+        label: 名称
         widget: string
-        hint: "文件名就是 slug（网址 /courses/文件名/）。新建时请填英文短横线名。"
+        hint: "文件名就是 slug（网址 /cooperation/文件名/）。新建时请填英文短横线名。"
       - name: tag
         label: 角标
         widget: string
@@ -211,7 +213,7 @@ collections:
       - name: price
         label: 价格
         widget: string
-        hint: "带货币符号，例如 ¥ 1280。价格没定就写「价格待定」，别留空。"
+        hint: "带货币符号，例如 ¥ 119。价格没定就写「？」，例如工作坊就是「？ 元 / 课」。"
       - name: priceUnit
         label: 价格单位
         widget: string
@@ -228,6 +230,7 @@ collections:
       - name: stages
         label: 各阶
         widget: list
+        required: false
         summary: "{{name}} — {{deliverable}}"
         hint: "一阶一行。顺序就是上课顺序，别乱拖。"
         fields:
@@ -364,7 +367,7 @@ singletons:
               - name: href
                 label: 按钮链接
                 widget: string
-                hint: "锚点写 #wechat，站内写 /courses/。"
+                hint: "锚点写 #wechat，站内写 /cooperation/。"
               - name: ghost
                 label: 按钮描边态
                 widget: boolean

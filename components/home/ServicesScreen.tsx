@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Home } from "@/lib/content";
+import { ScreenCap } from "@/components/home/ScreenCap";
 
 /**
  * 屏 6 · 三条路（整屏红底，三张卡全部白底）
@@ -29,10 +30,11 @@ export function ServicesScreen({ block }: { block: Home["services"] }) {
   return (
     <section className="screen screen--red">
       <div className="wrap">
-        <div className="cap">
-          <h2>{block.title}</h2>
-          <p>{block.desc}</p>
-        </div>
+        <ScreenCap
+          title={block.title}
+          desc={block.desc}
+          en={`WORKSHOP\nMEMBERSHIP\nBUSINESS`}
+        />
 
         <div className="g3">
           {block.cards.map((card) => (

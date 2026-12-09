@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Home, Tool } from "@/lib/content";
+import { ScreenCap } from "@/components/home/ScreenCap";
 
 /**
  * 屏 3 · 工具
@@ -30,10 +31,11 @@ export function ToolsScreen({
   return (
     <section className="screen">
       <div className="wrap">
-        <div className="cap">
-          <h2>{block.title}</h2>
-          <p>{block.desc}</p>
-        </div>
+        <ScreenCap
+          title={block.title}
+          desc={block.desc}
+          en={`TOOLS\nFREE · 3 ITEMS`}
+        />
 
         <div className="g3">
           {tools.map((tool, index) => {

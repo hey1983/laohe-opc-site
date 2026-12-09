@@ -1,6 +1,7 @@
 import { Fragment } from "react";
 import type { Home } from "@/lib/content";
 import { RichText } from "@/components/ui/RichText";
+import { ScreenCap } from "@/components/home/ScreenCap";
 
 /**
  * 屏 2 · OPC 架构（整屏沉一档：p2）
@@ -24,19 +25,15 @@ import { RichText } from "@/components/ui/RichText";
  */
 export function ArchScreen({ arch }: { arch: Home["arch"] }) {
   return (
-    <section className="screen screen--sunk" id={arch.id}>
+    <section className="screen screen--arch" id={arch.id}>
       <div className="wrap">
-        <div className="cap">
-          <h2>{arch.title}</h2>
-          <p>
-            {arch.desc.map((line, index) => (
-              <Fragment key={line}>
-                {index > 0 ? <br /> : null}
-                {line}
-              </Fragment>
-            ))}
-          </p>
-        </div>
+        {/* 这屏是墨底：左列虚线格表示「常规公司要招的人，我这儿空着」，
+            右列实心块表示「这块牌子后面是谁在干」。对比靠面的虚实，不靠颜色。 */}
+        <ScreenCap
+          title={arch.title}
+          desc={arch.desc}
+          en={"ORG CHART\n10 DEPTS / 1 PERSON"}
+        />
 
         {arch.groups.map((group) => (
           <div className="sect" key={group.label}>

@@ -21,8 +21,8 @@ site:
       href: "/articles/"
     - label: "工具"
       href: "/tools/"
-    - label: "课程"
-      href: "/courses/"
+    - label: "合作"
+      href: "/cooperation/"
     - label: "关于"
       href: "/about/"
 
@@ -42,12 +42,9 @@ hero:
     plain: "我没有团队，我有一套 AI。"
   subhead: "一个人的公司，是能开起来的。"
   facts:
-    - text: "1 本书，5 章金句（《选择》）"
-      note: "截至 2026-04"
-    - text: "1 个 AI 应用（户型雷达 1D）"
-      note: "2026，本地可运行"
-    - text: "3.7 万+ 四平台粉丝合计（37,500）"
-      note: "截至 2026-08-15"
+    - text: "1 个 家装类泛科普自媒体账号，2026 年起号，全网粉丝 5 万+，月入 5 万。"
+    - text: "N 个 智能体 skills，涵盖新媒体、职场、个人管理等领域。"
+    - text: "2 套 线下工作坊课件（待开），WorkBuddy 小白上手指南 + 素人 IP 课。"
   primaryCta:
     label: "加微信，领工具包"
     href: "#wechat"
@@ -166,11 +163,11 @@ tools:
 
 # ---------- 屏 4 · 作品 ----------
 works:
-  title: "我做过的三件事"
-  desc: "不讲奖项，讲结果。每一个结果都带数字，数字的出处写在下面。"
-  moreLabel: "全部案例 →"
+  title: "我的作品"
+  desc: "不讲奖项，讲作品。"
+  moreLabel: "全部作品 →"
   moreHref: "/works/"
-  cardLinkLabel: "看这个案例 →"
+  cardLinkLabel: "看作品 →"
 
 # ---------- 屏 5 · 内容流 ----------
 feed:
@@ -185,7 +182,7 @@ services:
   title: "想再深一点，有三条路"
   desc: "到这里才开始收钱。上面所有的东西都是免费的。"
   moreLabel: "三条路各卖什么 →"
-  moreHref: "/courses/"
+  moreHref: "/cooperation/"
   cards:
     - tag: "C 端 · 主力"
       tone: "red"

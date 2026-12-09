@@ -71,7 +71,7 @@ content/
 `content/` 之外没有任何内容真源。以前那个 `data/site.ts` 已经删掉了 ——
 微信号、二维码、域名这些老何一年要改好几次的东西，不该锁在 `.ts` 里。
 
-- **文件名就是网址**：`content/works/jiaju-leida.md` → `/works/jiaju-leida/`。
+- **文件名就是网址**：`content/works/zimeiti.md` → `/works/zimeiti/`。
 - 每个 `.md` 开头夹在两条 `---` 之间的部分是字段（frontmatter），下面才是正文。首页现在只用字段。
 - `order` 控制排序，不写就排最后。文章按 `date` 倒序。
 - `home.yml` 里有三种行内标记，只影响样式、不改文字：
