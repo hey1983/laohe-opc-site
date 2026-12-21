@@ -56,7 +56,7 @@
     sans-serif;
 
   /* ---- 字号阶梯：瑞士版的顶端比 v2 更狠 ---- */
-  --fs-h1: 76px; /* 竖排主张（v2 是 88，但 v2 那列在 right 96，这版在 right 64） */
+  --fs-h1: 68px; /* 竖排主张（2026-12-21 右列加到 8 字，76px 会压到右下印章，降到 68：8×74.8=598，止于 718） */
   --fs-lat: 62px; /* 竖排里的 AI（和汉字同高，不撑破列宽） */
   --fs-d2: 68px; /* 金句（v2 是 80，这版两行更整） */
   --fs-h2: 56px; /* 屏标题：60px 时「一个公司该有十块牌子，我一个人挂」16 字会折出一行只有一个「挂」 */
@@ -339,7 +339,7 @@
 .seal {
   display: block;
   right: var(--pad);
-  top: 648px;
+  top: 726px;
   width: 230px;
   text-align: right;
 }
@@ -1125,6 +1125,50 @@
    窄屏退回块级堆叠：编号一行、标题占满、英文栏藏掉（手机上没有它的位置）。
    ============================================================ */
 @media (max-width: 1023px) {
+  /* 本文件在 globals.css 之后加载，:root 的 --fs-h1 会把 globals 窄屏的 40px 盖掉，
+     手机上的竖排大字于是按 68px 排，8 个字一行直接溢出屏幕。这里补回来。 */
+  :root {
+    --fs-h1: 40px;
+    --fs-lat: 38px;
+  }
+  /* 桌面版的固定宽度会盖掉 globals 窄屏的 width:auto：
+     数据表 700px 直接把三条数据推出屏幕，印章 230px 让落款缩在中间。 */
+  .facts {
+    width: auto;
+  }
+  .facts li {
+    grid-template-columns: 32px auto 1fr;
+    gap: 10px;
+  }
+  .seal {
+    width: auto;
+    text-align: left;
+  }
+  /* 首屏容器：桌面锁 900 高，窄屏内容比 900 还长，锁着会让横条溢出压到下一屏 */
+  .hero {
+    height: auto;
+  }
+  /* 底部横条：桌面是绝对定位压在屏底（height 108），窄屏不放开会盖到下一屏上 */
+  .archbar {
+    position: static;
+    height: auto;
+    padding: 16px 0 20px;
+    border-top: 1px solid var(--k1);
+    background: transparent;
+  }
+  .archbar__row {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .archbar__meta,
+  .archbar__aside {
+    margin-left: 0;
+    white-space: normal;
+  }
+  .archbar__title {
+    font-size: 24px;
+    line-height: 1.35;
+  }
   .cap {
     display: block;
   }

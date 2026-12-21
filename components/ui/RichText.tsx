@@ -56,13 +56,28 @@ export function RichText({ text }: { text: string }) {
   );
 }
 
-/** 逐字拆开：竖排大字和竖排小字都要「一个字一个块」，不能靠 writing-mode */
+/**
+ * 逐字拆开：竖排大字和竖排小字都要「一个字一个块」，不能靠 writing-mode。
+ *
+ * 连续的拉丁字母/数字合成一块（"AI" 不拆成 A、I 上下摞着），
+ * 竖排里它就在那一格里横着读。
+ */
 export function PerChar({ text }: { text: string }) {
+  const chunks: Array<{ text: string; latin: boolean }> = [];
+  for (const ch of Array.from(text)) {
+    const isLatin = /[A-Za-z0-9]/.test(ch);
+    const prev = chunks[chunks.length - 1];
+    if (isLatin && prev && prev.latin) {
+      prev.text += ch;
+    } else {
+      chunks.push({ text: ch, latin: isLatin });
+    }
+  }
   return (
     <>
-      {Array.from(text).map((ch, index) =>
-        ch.trim() ? (
-          <span key={index}>{ch}</span>
+      {chunks.map((chunk, index) =>
+        chunk.text.trim() ? (
+          <span key={index}>{chunk.text}</span>
         ) : (
           <span key={index} className="ch-space">
             &nbsp;

@@ -155,7 +155,7 @@ export function Hero({ hero }: { hero: Home["hero"] }) {
       </div>
 
       <div className="seal">
-        <span className="seal__mark">{hero.seal.mark}</span>
+        {hero.seal.mark ? <span className="seal__mark">{hero.seal.mark}</span> : null}
         <span className="seal__text">
           {hero.seal.lines.map((line, index) => (
             <Fragment key={line}>

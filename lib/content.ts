@@ -107,7 +107,7 @@ const HOME_SPEC: Record<string, Rule> = {
   "hero.facts": "array",
   "hero.primaryCta.label": "string",
   "hero.primaryCta.href": "string",
-  "hero.seal.mark": "string",
+  "hero.seal.mark": "string?",
   "hero.archBar.title": "string",
   "hero.archBar.departments": "string",
   "arch.id": "string",

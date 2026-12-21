@@ -547,9 +547,10 @@ singletons:
             widget: object
             fields:
               - name: mark
-                label: 印面两个字
+                label: 印面文字（留空就不显示）
                 widget: string
-                hint: "只能两个字，竖排画在方框里。"
+                required: false
+                hint: "留空 = 不显示印面；要显示就填两个字。"
               - name: lines
                 label: 印章旁的文字
                 widget: list
