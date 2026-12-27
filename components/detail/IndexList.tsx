@@ -32,17 +32,20 @@ export function IndexList({
 }): ReactNode {
   return (
     <main className="idx">
-      <div className="idx__inner">
-        <header className="idx__head">
+      {/* 页头暗带（方案 B：只有页头是炉黑，清单仍是纸面） */}
+      <header className="band skin-kiln tex-grain tex-scan">
+        <div className="band__in idx__band">
           {eyebrow ? <span className="idx__eyebrow">{eyebrow}</span> : null}
           <h1 className="idx__title">{title}</h1>
           {desc ? <p className="idx__desc">{desc}</p> : null}
-        </header>
+        </div>
+      </header>
 
+      <div className="idx__inner">
         {items.length ? (
           <ol className="idx__list">
             {items.map((item) => (
-              <li key={item.href} className="idx__row">
+              <li key={item.href} className="idx__row rv">
                 <Link href={item.href} className="idx__link">
                   <span className="idx__body">
                     <span className="idx__name">{item.title}</span>
@@ -62,7 +65,7 @@ export function IndexList({
           <p className="idx__empty">{empty ?? "还没有内容。"}</p>
         )}
 
-        <p className="idx__back">
+        <p className="idx__back rv">
           <Link href="/" className="tlink">
             ← 回首页
           </Link>

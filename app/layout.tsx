@@ -4,9 +4,14 @@ import "./globals.css";
 // 瑞士版覆盖层：必须在 globals.css 之后，靠同特异性后者胜来换皮。
 // 删掉这一行就退回 v2，其他一个字不用动。
 import "./swiss.css";
+// 蒸汽赛博覆盖层（2026-12 方案 B「暗头纸身」）：必须在 swiss.css 之后。
+// 删掉这一行就退回瑞士版，其他一个字不用动。
+import "./steam.css";
 import { getHome, getSite } from "@/lib/content";
 import { SiteNav } from "@/components/layout/SiteNav";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { ScrollProgress } from "@/components/steam/ScrollProgress";
+import { Reveal } from "@/components/steam/Reveal";
 
 /**
  * 字体：两份自托管文件，走 next/font/local。
@@ -55,6 +60,18 @@ export const metadata: Metadata = {
   description: settings.description,
   applicationName: `${brand.brand} · ${brand.brandMark}`,
   authors: [{ name: brand.brand }],
+  // 图标来自 2026-12-21 定稿的 H 盘方案（public/ 下的 favicon-*.png、apple-touch-icon.png、icon-*.png）
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/favicon-16.png", type: "image/png", sizes: "16x16" },
+      { url: "/favicon-32.png", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-48.png", type: "image/png", sizes: "48x48" },
+      { url: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
+  },
   ...(settings.domain ? { metadataBase: new URL(settings.domain) } : {}),
 };
 
@@ -78,6 +95,17 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" className={`${song.variable} ${noto.variable}`}>
       <body>
+        {/*
+          进入视口显现的「初态开关」：只有 html.js 才会把 .rv 藏到初态（opacity:0）。
+          JS 没加载 / 报了错 → 没有 .js 类，或者 2.6s 兜底把 .rv 全部补成 .in，页面照样完整可读。
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var d=document.documentElement;d.classList.add('js');setTimeout(function(){if(window.__rvReady)return;var l=document.querySelectorAll('.rv:not(.in)');for(var i=0;i<l.length;i++)l[i].classList.add('in');},2600);})();",
+          }}
+        />
+        <ScrollProgress />
         <a href="#main" className="skip-link">
           跳到主内容
         </a>
@@ -89,6 +117,7 @@ export default function RootLayout({
           </main>
           <SiteFooter />
         </div>
+        <Reveal />
       </body>
     </html>
   );

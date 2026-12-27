@@ -1,4 +1,5 @@
 import { getHome } from "@/lib/content";
+import { BrandMark } from "@/components/ui/BrandMark";
 
 /**
  * 页脚：高 128，左品牌 + 版权，右社交。
@@ -29,9 +30,12 @@ export function SiteFooter() {
   const BEIAN_HREF = "https://beian.miit.gov.cn/";
 
   return (
-    <footer className="foot">
+    <footer className="foot skin-kiln tex-grain">
       <div>
-        <div className="foot__name">{footer.name}</div>
+        <div className="foot__brand">
+          <BrandMark size={22} onDark className="foot__logo" />
+          <div className="foot__name">{footer.name}</div>
+        </div>
         <div className="foot__legal">
           {legal.map((segment, i) => (
             <span key={segment} className="foot__legal-seg">

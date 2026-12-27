@@ -43,7 +43,7 @@ export default async function ArticleDetailPage({
       title={article.title}
       summary={article.excerpt}
       meta={[
-        { label: "月份", value: article.date },
+        { label: "日期", value: article.date },
         { label: "分类", value: article.category },
       ]}
       cover={article.cover}

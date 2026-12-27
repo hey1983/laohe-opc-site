@@ -28,33 +28,44 @@ export function ToolsScreen({
   block: Home["tools"];
   tools: Array<Tool & { slug: string }>;
 }) {
+  // 首页只摆带 group 的开源 Skills（2026-12-21 起是 9 份）；
+  // 旧的三个工具没有 group，留在 /tools/ 列表里，不覆盖也不删除。
+  const featured = tools.filter((tool) => tool.group);
+  const shown = featured.length > 0 ? featured : tools;
+  const knowledge = block.knowledge;
+
   return (
-    <section className="screen">
+    /* T11：导航「工具」滚到这一屏（#tools）*/
+    <section className="screen" id="tools">
       <div className="wrap">
+        {/*
+          英文小标不再写「FREE · {n} ITEMS」：加了知识库卡之后，那个数只是 Skills 的份数，
+          放在屏头会被读成「全部产物就 9 个」。改成 OPEN SOURCE / SKILLS × 9。
+        */}
         <ScreenCap
           title={block.title}
           desc={block.desc}
-          en={`TOOLS\nFREE · 3 ITEMS`}
+          en={`OPEN SOURCE\nSKILLS × ${shown.length}`}
         />
 
-        <div className="g3">
-          {tools.map((tool, index) => {
+        <div className="g3 g3--skills rv">
+          {shown.map((tool, index) => {
             const runnable = tool.tone === "blue";
             return (
+              /* T10：首页不进二级详情（站主两级规则）——9 张卡整卡指向工具一级页 /tools/，
+                 点进哪份工具的详情由 /tools/ 列表承接，不再直达 /tools/<slug>/ */
               <Link
                 key={tool.slug}
-                href={`/tools/${tool.slug}/`}
-                className={`card card--tool${runnable ? " card--tool-teal" : ""}`}
+                href="/tools/"
+                className={`card card--tool card--skill${runnable ? " card--tool-teal" : ""}`}
               >
                 <div className="card__head">
                   <span className="no">{String(index + 1).padStart(2, "0")}</span>
+                  {tool.group ? <span className="card__group">{tool.group}</span> : null}
                   <span className={`card__tag${runnable ? " card__tag--teal" : ""}`}>
                     {tool.typeLabel}
                   </span>
                 </div>
-
-                {/* 缩略图还没拍：按视觉稿渲染成 p3 底占位，不留空框也不放假图 */}
-                <div className="card__thumb">{tool.placeholder}</div>
 
                 <div className="card__name">{tool.title}</div>
                 <div className="card__desc">{tool.summary}</div>
@@ -64,8 +75,48 @@ export function ToolsScreen({
           })}
         </div>
 
-        <Link className="more" href={block.moreHref}>
-          {block.moreLabel.replace("{count}", String(tools.length))}
+        {/*
+          第 10 张卡：家装知识库。它不是一个 Skill，所以不塞进 3×3 网格
+          （多一格就把「9 个 skills」这个计数承诺破了），通栏排在网格后面。
+          href 为空 → 只渲染 linkLabel 纯文字（没有按钮态、没有箭头），
+          读者不会去点一个不存在的仓库。
+        */}
+        {/* T11：导航「知识库」落到这张卡（#knowledge）——它嵌在屏 5 里，不是单独一屏 */}
+        {/* T25（12-27 老何）：左侧补一张同套 riso 插画（img 留空则不出图，版式不变） */}
+        <article className={`kcard rv${knowledge.img ? " kcard--shot" : ""}`} id="knowledge">
+          {knowledge.img ? (
+            <figure className="kcard__shot">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={knowledge.img} alt={knowledge.title} loading="lazy" />
+            </figure>
+          ) : null}
+
+          <div className="kcard__main">
+            <span className="kcard__tag">{knowledge.tag}</span>
+            <h3 className="kcard__name">{knowledge.title}</h3>
+            <p className="kcard__desc">{knowledge.desc}</p>
+            {/* T26（12-27 老何）：钩子 —— 想搭自己的知识库 → 来老何的线下训练营 */}
+            {knowledge.hookLabel && knowledge.hookHref ? (
+              <Link className="kcard__hook" href={knowledge.hookHref}>
+                {knowledge.hookLabel}
+              </Link>
+            ) : null}
+          </div>
+
+          <div className="kcard__side">
+            <span className="kcard__status">{knowledge.status}</span>
+            {knowledge.href ? (
+              <Link className="kcard__link" href={knowledge.href}>
+                {knowledge.linkLabel}
+              </Link>
+            ) : (
+              <span className="kcard__note">{knowledge.linkLabel}</span>
+            )}
+          </div>
+        </article>
+
+        <Link className="more rv" href={block.moreHref}>
+          {block.moreLabel.replace("{count}", String(shown.length))}
         </Link>
       </div>
     </section>

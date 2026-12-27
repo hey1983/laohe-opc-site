@@ -152,9 +152,38 @@ function misconfigured(): NextResponse {
   );
 }
 
+/**
+ * 旧地址退役表（2026-12-21 三独立页改版）。
+ *
+ * 键是 normalizePath 之后的路径：已解码、已去尾斜杠、已转小写 ——
+ * 所以 /wheels/house/、/WHEELS/House、/wheels/house// 都会命中同一条。
+ * 目标一律写带尾斜杠的站内地址（trailingSlash: true），并给 301（永久），
+ * 让搜索引擎把旧地址的权重带到新页。
+ *   原双轮子页 /wheels/house/ → 家居雷达档案 /laohe-jiaju/
+ *   原双轮子页 /wheels/ai/    → AI 内容实验田 /shiyantian/
+ *   原合作详情 /cooperation/gongzuofang/ → 线下训练营独立页 /xunlianying/
+ *      （gongzuofang.md 保留不动，仍是训练营正文真源；/cooperation/ 列表里已改指新页）
+ * 2026-12-24（T15，站主）：/works/ 作品列表页撤掉 —— 旧地址 301 到 家装双轮子页
+ *   /laohe-jiaju/（作品只留「账号体系」一条，入口只在该子页的 works 区）。
+ *   normalizePath 已去尾斜杠，所以 /works/ 与 /works 都命中这一条。
+ */
+const LEGACY_REDIRECTS: Record<string, string> = {
+  "/wheels/house": "/laohe-jiaju/",
+  "/wheels/ai": "/shiyantian/",
+  "/cooperation/gongzuofang": "/xunlianying/",
+  "/works": "/laohe-jiaju/",
+};
+
 export function middleware(request: NextRequest) {
   try {
     const normalizedPath = normalizePath(request.nextUrl.pathname);
+
+    // 旧地址 301 到新页：放在 admin 判断之前（两者路径不会重叠）
+    const legacyTarget = LEGACY_REDIRECTS[normalizedPath];
+    if (legacyTarget) {
+      return NextResponse.redirect(new URL(legacyTarget, request.url), 301);
+    }
+
     const isAdmin =
       normalizedPath === "/admin" || normalizedPath.startsWith("/admin/");
 

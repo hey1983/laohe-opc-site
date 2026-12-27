@@ -20,7 +20,8 @@
 #    markdown / richtext 会把 **AI** 转成 <strong> 写回文件，全站样式当场崩。
 #
 # 3. home.yml 里各段的字段顺序按「老何多久改一次」排，不是按文件里的顺序排：
-#    services（价格）→ faq（微信号）→ hero → quote → footer → arch（一年一次）
+#    services（价格）→ hero → quote → footer → arch（一年一次）→ 屏 3/4 两个双轮
+#    （原 faq 段 2026-12-21 已撤，微信号挪进 quote.wechatCard）
 # ============================================================================
 
 backend:
@@ -76,7 +77,7 @@ collections:
     extension: md
     format: frontmatter
     icon: handyman
-    description: "首页第 3 屏的三张卡。文件名就是网址：/tools/文件名/"
+    description: "首页第 3 屏摆的是填了「分组」的工具（现在是 9 份开源 Skills）。文件名就是网址：/tools/文件名/"
     fields:
       - name: title
         label: 名称
@@ -99,6 +100,11 @@ collections:
         label: 排序
         widget: number
         hint: "数字小的排前面。1 = 第一个。"
+      - name: group
+        label: 分组（填了才上首页）
+        widget: string
+        required: false
+        hint: "填 决策链 / 生产线 / 流水线工具。留空 = 不上首页，只在 /tools/ 列表里出现。"
       - name: summary
         label: 一句话简介
         widget: string
@@ -107,7 +113,7 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`。"
+        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`，插图单独一行写 `![说明](/uploads/xxx.jpg)`（说明可空）；要几张并排一行，就在同一行用空格隔开连着写几个 `![]()`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`，只要黑粗用 `__文字__`。"
       - name: cover
         label: 封面图（可选）
         widget: image
@@ -158,7 +164,7 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`。"
+        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`，插图单独一行写 `![说明](/uploads/xxx.jpg)`（说明可空）；要几张并排一行，就在同一行用空格隔开连着写几个 `![]()`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`，只要黑粗用 `__文字__`。"
       - name: cover
         label: 封面图（可选）
         widget: image
@@ -193,20 +199,20 @@ collections:
       default:
         field: date
         direction: descending
-    description: "首页第 5 屏的三行。按月份倒序，首页只取最新 3 篇。"
+    description: "文章集合。列表按日期倒序（新的在上）；首页屏 3「起号方法论」全列 category=方法论 的，屏 4「最近在更」只取最近 3 条（非方法论）。"
     fields:
       - name: title
         label: 标题
         widget: string
         hint: "文件名就是 slug（网址 /articles/文件名/）。新建时请填英文短横线名，标题再长也别拿标题当文件名。"
       - name: date
-        label: 月份
+        label: 日期
         widget: string
-        hint: "格式固定 YYYY-MM，例如 2026-09。只到月，不要写日；写错排序会乱。"
+        hint: "格式固定 YYYY-MM-DD，例如 2026-11-10。列表按它倒序（新的在上）；写错排序会乱。"
       - name: category
         label: 分类
         widget: string
-        hint: "两个字最好：方法论 / 复盘 / 工具。"
+        hint: "两个字最好：方法论（首页屏 3「起号方法论」只挂这一类，目前就 ip-fupan、content-pipeline 两篇）/ 方法 / 观点 / 复盘。"
       - name: order
         label: 同月排序
         widget: number
@@ -220,7 +226,7 @@ collections:
         label: 正文
         widget: text
         required: false
-        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`。"
+        hint: "直接写。空一行分段；小标题写 `## 空格`，列表写 `- 空格`，引用写 `> 空格`，分隔线写 `---`，插图单独一行写 `![说明](/uploads/xxx.jpg)`（说明可空）；要几张并排一行，就在同一行用空格隔开连着写几个 `![]()`。要红色强调用 `*文字*`，要青色加粗用 `**文字**`，只要黑粗用 `__文字__`。"
       - name: cover
         label: 封面图（可选）
         widget: image
@@ -235,7 +241,7 @@ collections:
     extension: md
     format: frontmatter
     icon: handshake
-    description: "合作页的三块：线下工作坊、会员、商务合作。首页第 6 屏读的是 home.yml 的 services.cards，不是这里。"
+    description: "合作页（/cooperation/）的清单与详情：线下训练营、线上咨询、线下跟学、商务合作。首页屏 6 读的是 home.yml 的 services.cards，不是这里；两处要一起改。"
     fields:
       - name: title
         label: 名称
@@ -248,12 +254,12 @@ collections:
       - name: price
         label: 价格
         widget: string
-        hint: "带货币符号，例如 ¥ 119。价格没定就写「？」，例如工作坊就是「？ 元 / 课」。"
+        hint: "带货币符号，例如 ¥ 99；价格没定就写「价格待定」（单位留空，别拼出第二个单位）；按时长卖的写时长，例如「3 个月起」；不公开报价写「价格面谈」。"
       - name: priceUnit
         label: 价格单位
         widget: string
         required: false
-        hint: "留空 = 不显示单位。要显示就写 / 月、/ 期这种。"
+        hint: "留空 = 不显示单位。要显示就写 / 月、/ 小时（首次）这种。"
       - name: summary
         label: 一句话简介
         widget: string
@@ -267,7 +273,7 @@ collections:
         widget: list
         required: false
         summary: "{{name}} — {{deliverable}}"
-        hint: "一阶一行。顺序就是上课顺序，别乱拖。"
+        hint: "一阶一行。顺序就是排期顺序，别乱拖。"
         fields:
           - name: name
             label: 阶名
@@ -282,53 +288,705 @@ collections:
         widget: text
         required: false
         hint: "纯文本，原样存盘。"
-
-# ============================================================================
-# 单例：站点设置（content/site.yml）+ 首页文案（content/home.yml）
-# 侧栏里出现的先后 = 下面数组的顺序，所以「站点设置」放第一位：
-# 换微信号、换二维码、换域名是全年最高频的三件事。
-# 首页文案内部各段的顺序 = 老何的改动频率，不是文件里的顺序。
-# ============================================================================
-
-singletons:
-  # ---------------------------------------------------------- 站点设置
-  - name: site
-    label: 微信号 / 二维码 / 网站标题
-    file: content/site.yml
-    format: yaml
-    icon: settings
-    fields:
-      - name: wechat
-        label: 微信号
-        widget: string
-        hint: "全站所有 `{id}` 都换成这个值：常见问题那张卡、复制按钮、结尾落款。改完一起变。"
-      - name: qrSrc
-        label: 二维码图
+      - name: cover
+        label: 封面图（可选）
         widget: image
         required: false
-        hint: "点上传，图会自动存进 public/uploads，写回的值是 /uploads/xxx.png。不传就显示虚线占位框。"
-      - name: qrAlt
-        label: 二维码的替代文字
+        hint: "合作详情页顶部封面图。点上传，自动存进 public/uploads，写回 /uploads/xxx。留空 = 整个封面块不显示（不留灰框）。"
+
+  # ---------------------------------------------------------- 账号档案（两个账号独立页）
+  # 2026-12-21 三独立页改版：原 /wheels/house/、/wheels/ai/ 撤，middleware 301 到 /laohe-jiaju/、/shiyantian/。
+  # 一个账号一份 yml，文件名 = 地址段（laohe-jiaju / shiyantian），别改文件名。
+  # 两个账号的块不一样（实验田没有 stats / timeline），都要写成可选：空块页面整块不渲染。
+  - name: accounts
+    label: 账号档案（/laohe-jiaju/ · /shiyantian/）
+    label_singular: 账号档案
+    icon: person
+    folder: content/accounts
+    extension: yml
+    format: yaml
+    description: "两个账号各一页：老何的家居雷达 /laohe-jiaju/、老何的AI内容实验田 /shiyantian/。首页屏 3/4 只放卡片，这里放整页档案。"
+    fields:
+      - name: slug
+        label: 路由段
         widget: string
-        hint: "给读屏软件和图片加载失败时用。写清楚「谁的什么码」，别写「二维码」。"
-      - name: email
-        label: 邮箱
+        hint: "laohe-jiaju 或 shiyantian，跟文件名一致，别改。"
+      - name: eyebrow
+        label: 顶部英文小标（两行）
         widget: string
-        required: false
-        hint: "留空 = 页脚不出邮箱这一项。宁可不显示，也不放一个假地址。"
-      - name: domain
-        label: 正式域名
-        widget: string
-        required: false
-        hint: "带 https://，例如 `https://laohe-opc.com`。留空 = 不出 canonical（本地预览时是对的）。"
+        hint: "两行用 \\n 隔开，例如 ACCOUNT 01\\nMEDIA。"
       - name: title
-        label: 浏览器标题
+        label: 大标题（H1）
         widget: string
-        hint: "搜索结果和标签页上的那行字，不进页面正文。"
-      - name: description
-        label: 搜索摘要
+      - name: en
+        label: 英文小标（装饰）
+        widget: string
+        required: false
+        hint: "例如 SINCE 2026.02.04。纯装饰，读屏不读。"
+      - name: lead
+        label: 一句导语
         widget: text
-        hint: "搜索结果里标题下面那段。一行写完，别超 80 字，超了会被截断。"
+      - name: status
+        label: 状态
+        widget: string
+        hint: "例如「在更」。红框小标签。"
+      - name: back
+        label: 返回入口
+        widget: object
+        fields:
+          - name: label
+            label: 文字
+            widget: string
+          - name: href
+            label: 链接
+            widget: string
+      - name: meta
+        label: 浏览器标题与搜索摘要
+        widget: object
+        fields:
+          - name: title
+            label: 浏览器标题
+            widget: string
+            hint: "页面里可以带「｜账号档案」；系统会再追加「｜老何OPC」，别再拼一遍品牌名。"
+          - name: description
+            label: 搜索摘要
+            widget: text
+      - name: stats
+        label: 数字带（4 格，可整块省略）
+        widget: list
+        required: false
+        summary: "{{value}} {{unit}} · {{label}}"
+        hint: "实验田没有就整块不写（别留空 list）。长值（2026.02.04）页面会自动降档。"
+        fields:
+          - name: value
+            label: 数字
+            widget: string
+          - name: unit
+            label: 单位（小字）
+            widget: string
+            required: false
+          - name: label
+            label: 名称
+            widget: string
+          - name: note
+            label: 注（小字灰）
+            widget: string
+            required: false
+      - name: shots
+        label: 图区（可整块省略）
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - name: heading
+            label: 小标题
+            widget: string
+          - name: desc
+            label: 说明
+            widget: string
+            required: false
+          - name: items
+            label: 图位
+            widget: list
+            required: false
+            summary: "{{label}} · {{ratio}}"
+            hint: "src 留空 = 页面渲染占位框把版式位置占住（老何的图晚点给，只填 src 就行）。张数决定列数：4/3/2 张。"
+            fields:
+              - name: label
+                label: 左上角小标签
+                widget: string
+                hint: "例如 抖音、视频号、训练营海报。"
+              - name: ratio
+                label: 比例
+                widget: select
+                options: ["3:4", "4:3", "16:9", "1:1", "6:5"]
+              - name: caption
+                label: 图注（可选）
+                widget: string
+                required: false
+                hint: "有图时才显示在框下；占位框不显示。"
+              - name: src
+                label: 图片地址（可留空）
+                widget: string
+                required: false
+                hint: "留空 = 占位框；图到了填 /uploads/xxx 这种路径。"
+      - name: about
+        label: 介绍块标题（这个账号是什么）
+        widget: object
+        required: false
+        collapsed: true
+        hint: "T33（12-27）：介绍块放在数字带之后、图区和起号过程之前。heading 空 = 介绍块不带标题。"
+        fields:
+          - name: heading
+            label: 小标题
+            widget: string
+            required: false
+            hint: "例如「这个账号是什么」。"
+          - name: desc
+            label: 一行说明（可选）
+            widget: string
+            required: false
+      - name: role
+        label: 定位（一句）
+        widget: string
+        required: false
+        hint: "等宽小字。实验田不一定要。"
+      - name: body
+        label: 正文段落
+        widget: list
+        required: false
+        hint: "一个元素 = 一段。"
+        field:
+          name: line
+          label: 一段
+          widget: string
+      - name: chips
+        label: 小标签横排（可省略）
+        widget: list
+        required: false
+        field:
+          name: chip
+          label: 一个标签
+          widget: string
+      - name: timeline
+        label: 时间线（起号过程，可整块省略）
+        widget: object
+        required: false
+        collapsed: true
+        hint: "实验田没有就整块不写。date 是自由文本（2025.12 / 起号第 5 条 / 开号一个月后），原样显示不当日期解析；顺序就是 yml 里的顺序。"
+        fields:
+          - name: heading
+            label: 小标题
+            widget: string
+          - name: desc
+            label: 一句说明
+            widget: string
+            required: false
+          - name: items
+            label: 时间线条目
+            widget: list
+            summary: "{{date}} · {{title}}"
+            fields:
+              - name: date
+                label: 时间
+                widget: string
+              - name: title
+                label: 条目标题
+                widget: string
+              - name: desc
+                label: 条目说明
+                widget: text
+      - name: focus
+        label: 内容方向（可省略）
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - name: heading
+            label: 小标题
+            widget: string
+          - name: items
+            label: 条目
+            widget: list
+            field:
+              name: item
+              label: 一条
+              widget: string
+      - name: articles
+        label: 在更的内容（仅实验田，可省略）
+        widget: object
+        required: false
+        collapsed: true
+        hint: "条目不用在这里写：页面读「文章」集合，按日期倒序全量列出。这里只放标题与行内文字。"
+        fields:
+          - name: heading
+            label: 小标题
+            widget: string
+          - name: desc
+            label: 说明
+            widget: string
+            required: false
+          - name: rowLinkLabel
+            label: 每行右侧链接文字
+            widget: string
+            hint: "例如「读 →」。"
+          - name: emptyText
+            label: 一篇文章都没有时显示的话
+            widget: string
+      - name: works
+        label: 相关作品（可省略）
+        widget: object
+        required: false
+        collapsed: true
+        fields:
+          - name: heading
+            label: 小标题
+            widget: string
+          - name: desc
+            label: 说明
+            widget: string
+            required: false
+          - name: items
+            label: 作品条目
+            widget: list
+            summary: "{{title}}"
+            fields:
+              - name: title
+                label: 标题
+                widget: string
+              - name: summary
+                label: 一句话
+                widget: string
+              - name: href
+                label: 链接地址
+                widget: string
+                hint: "站内链接以 / 开头、以 / 结尾，例如 /works/jiaju-tixi/。"
+              - name: linkLabel
+                label: 链接文字
+                widget: string
+      - name: next
+        label: 对应产品 / 对应训练营（一条细框，可省略）
+        widget: object
+        required: false
+        collapsed: true
+        hint: "href 有值整条可点；留空只出文字，不写假链接。"
+        fields:
+          - name: kind
+            label: 类型小字
+            widget: string
+            hint: "例如 线上产品、跟学。"
+          - name: name
+            label: 名字
+            widget: string
+          - name: text
+            label: 一句话
+            widget: string
+          - name: status
+            label: 状态小标签
+            widget: string
+            hint: "例如 开发中、未开。"
+          - name: href
+            label: 链接地址（可留空）
+            widget: string
+            required: false
+            hint: "站内链接比如 /xunlianying/、/#house-wheel。"
+          - name: linkLabel
+            label: 链接文字
+            widget: string
+      - name: follow
+        label: 关注条（可省略）
+        widget: object
+        required: false
+        collapsed: true
+        hint: "ctaHref 有值 = 链接；为空 = 显示 searchNote 纯文字小字；两个都空 = 整块不渲染。"
+        fields:
+          - name: ctaLabel
+            label: 链接文字
+            widget: string
+            required: false
+          - name: ctaHref
+            label: 链接地址
+            widget: string
+            required: false
+            hint: "平台主页链接还没给就先空着（不写假 URL）。"
+          - name: searchNote
+            label: 搜索提示（没链接时显示）
+            widget: string
+            required: false
+            hint: "例：在抖音、小红书、视频号、B站 搜「老何的家居雷达」。"
+      - name: cta
+        label: 收尾 CTA
+        widget: object
+        hint: "主按钮一律指回首页的 #wechat 锚点（全站只有一张二维码）。"
+        fields:
+          - name: heading
+            label: 小标题
+            widget: string
+          - name: body
+            label: 一段话
+            widget: text
+          - name: primary
+            label: 主按钮
+            widget: object
+            fields:
+              - name: label
+                label: 文字
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+          - name: secondary
+            label: 次链接
+            widget: object
+            fields:
+              - name: label
+                label: 文字
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+
+  # ---------------------------------------------------------- 线下训练营（/xunlianying/）
+  # 产品档案 01。正文不在 yml：页面直接取 content/cooperation/gongzuofang.md 的 body 用 Prose 渲染。
+  - name: training
+    label: 线下训练营（/xunlianying/）
+    icon: school
+    description: "/xunlianying/ 线下训练营：T24 起三门（AI+新媒体 7 天、AI+生产力 2 天、OPC 一个人的公司 3 天），口径照 D:////老何的AI培训 的 12/22 七门课程简介。原 /wheels/ai/ 的 #workshops 与 /cooperation/gongzuofang/ 都 301 到这里。"
+    files:
+      - name: training
+        label: 线下训练营
+        file: content/training.yml
+        format: yaml
+        fields:
+          - name: slug
+            label: 路由段
+            widget: string
+            hint: "xunlianying，别改。"
+          - name: eyebrow
+            label: 顶部英文小标（两行）
+            widget: string
+            hint: "两行用 \\n 隔开，例如 PRODUCT 01\\nTRAINING。"
+          - name: title
+            label: 大标题（H1）
+            widget: string
+          - name: en
+            label: 英文小标（装饰）
+            widget: string
+            required: false
+          - name: lead
+            label: 一句导语
+            widget: text
+          - name: status
+            label: 状态
+            widget: string
+            hint: "只写「未开」——开班时间 / 价格 / 名额未定时不要写别的。"
+          - name: back
+            label: 返回入口
+            widget: object
+            fields:
+              - name: label
+                label: 文字
+                widget: string
+              - name: href
+                label: 链接
+                widget: string
+          - name: meta
+            label: 浏览器标题与搜索摘要
+            widget: object
+            fields:
+              - name: title
+                label: 浏览器标题
+                widget: string
+                hint: "系统会再追加「｜老何OPC」，别再拼品牌名。"
+              - name: description
+                label: 搜索摘要
+                widget: text
+          - name: stats
+            label: 数字带（4 格）
+            widget: list
+            summary: "{{value}} {{unit}} · {{label}}"
+            fields:
+              - name: value
+                label: 数字
+                widget: string
+              - name: unit
+                label: 单位（小字）
+                widget: string
+                required: false
+              - name: label
+                label: 名称
+                widget: string
+              - name: note
+                label: 注（小字灰）
+                widget: string
+                required: false
+          - name: facts
+            label: 信息表（主讲 / 开班 / 地点 / 时间价格名额）—— 留空即可
+            widget: list
+            required: false
+            hint: "T24（12/27）起站上已删掉这块表：留空 = 页面不显示。要恢复就填。"
+            summary: "{{label}} — {{value}}"
+            fields:
+              - name: label
+                label: 项目
+                widget: string
+              - name: value
+                label: 内容
+                widget: string
+          - name: courses
+            label: 三门训练营
+            widget: object
+            fields:
+              - name: heading
+                label: 小标题
+                widget: string
+              - name: desc
+                label: 说明
+                widget: string
+                required: false
+              - name: items
+                label: 课程
+                widget: list
+                summary: "{{name}}"
+                fields:
+                  - name: name
+                    label: 课程名
+                    widget: string
+                    hint: "例如 AI+新媒体。"
+                  - name: en
+                    label: 英文小字（装饰）
+                    widget: string
+                    hint: "例如 7 DAYS。"
+                  - name: img
+                    label: 课程名片图（可选，3:4 竖图）
+                    widget: image
+                    required: false
+                    hint: "卡片顶部满宽的图。现在是 12/22 蓝底 H 版课程名片海报裁的 3:4。不传就退回纯文字卡。"
+                  - name: desc
+                    label: 说明
+                    widget: text
+                  - name: facts
+                    label: 小标签行
+                    widget: list
+                    field:
+                      name: fact
+                      label: 一个
+                      widget: string
+                  - name: status
+                    label: 状态小字
+                    widget: string
+                    hint: "例如 开班时间、价格、名额未定。"
+          - name: cta
+            label: 收尾 CTA
+            widget: object
+            fields:
+              - name: heading
+                label: 小标题
+                widget: string
+              - name: body
+                label: 一段话
+                widget: text
+              - name: primary
+                label: 主按钮
+                widget: object
+                fields:
+                  - name: label
+                    label: 文字
+                    widget: string
+                  - name: href
+                    label: 链接
+                    widget: string
+              - name: secondary
+                label: 次链接
+                widget: object
+                fields:
+                  - name: label
+                    label: 文字
+                    widget: string
+                  - name: href
+                    label: 链接
+                    widget: string
+
+  # ---------------------------------------------------------- 知识库页
+  - name: knowledge
+    label: 知识库页（/knowledge/）
+    icon: menu_book
+    description: "/knowledge/ 家装知识库：T25（12-27）起对外只有免费版一个库（ima 订阅库，30 条设计通识 + 速查表，直接加入）。付费版未开通，站上不提。口径：不放收款码、不做站内支付；joinHref 留空 = 按钮改成纯文字搜索提示。"
+    files:
+      - name: knowledge
+        label: 家装知识库（免费版单库）
+        file: content/knowledge.yml
+        format: yaml
+        fields:
+          - name: eyebrow
+            label: 顶部英文小标
+            widget: string
+            hint: "例如 KNOWLEDGE BASE。装饰性，读屏不读。"
+          - name: title
+            label: 大标题（H1）
+            widget: string
+          - name: en
+            label: 英文小标（装饰）
+            widget: string
+            hint: "例如 30 ENTRIES · FREE · ON IMA。纯装饰，读屏不读。"
+          - name: lead
+            label: 一句导语
+            widget: text
+            hint: "同时用作搜索摘要（description）。"
+          - name: stats
+            label: 数字带（4 格）
+            widget: list
+            summary: "{{value}} {{unit}} · {{label}}"
+            hint: "四格：条数 / 模块 / 速查表 / 价。顺序就是从左到右。"
+            fields:
+              - name: value
+                label: 数字
+                widget: string
+                hint: "例如 30、4、¥0。"
+              - name: unit
+                label: 单位（小字）
+                widget: string
+                hint: "例如 条、个模块、张、空。"
+              - name: label
+                label: 名称
+                widget: string
+              - name: note
+                label: 注（小字）
+                widget: string
+                required: false
+          - name: libraries
+            label: 库卡（现在只有免费版一张）
+            widget: list
+            summary: "{{tag}} · {{title}}"
+            hint: "只剩 free 一张。key 固定 free（朱红顶线）。"
+            fields:
+              - name: key
+                label: 标识
+                widget: string
+                hint: "free，别改。"
+              - name: tag
+                label: 角标
+                widget: string
+                hint: "例如 免费版 · 已上线。"
+              - name: title
+                label: 卡标题
+                widget: string
+                hint: "站上显示名：设计通识。"
+              - name: imaName
+                label: ima 里的全名
+                widget: string
+                hint: "用户要搜得到，名字得对。例如 老何的家居知识库（免费版）持续更新。"
+              - name: searchHint
+                label: 搜索提示（加入链接为空时显示）
+                widget: string
+                hint: "例：在 ima 搜「老何的家居知识库」。只在 joinHref 为空时显示成纯文字（不做成链接）。"
+              - name: oneLine
+                label: 一句话
+                widget: string
+              - name: price
+                label: 价
+                widget: string
+                hint: "免费版 ¥0（T25 起全站不再出现 299 那个数）。"
+              - name: priceUnit
+                label: 价格单位 / 说明
+                widget: string
+                required: false
+                hint: "例如 按年订阅，365 天。留空不显示。"
+              - name: contents
+                label: 库里有什么
+                widget: list
+                summary: "{{label}}"
+                fields:
+                  - name: label
+                    label: 小标签
+                    widget: string
+                    hint: "例如 M1–M4 · 30 条、工具包 v1.0 · 6 张表。"
+                  - name: text
+                    label: 说明
+                    widget: string
+              - name: fit
+                label: 适合谁
+                widget: string
+              - name: updates
+                label: 更新说明
+                widget: string
+                hint: "T29（12-27 老何定）：写「持续更新：新增条目直接加进这个库，打开就是最新」。原「一次性放出，不承诺更新」作废。"              - name: license
+                label: 许可 / 使用边界
+                widget: string
+              - name: button
+                label: 按钮文字
+                widget: string
+                hint: "有 joinHref 时才显示，例如 加入免费版 → / 申请加入 →。"
+              - name: joinHref
+                label: 加入链接
+                widget: string
+                required: false
+                hint: "现在留空 = 按钮不做成链接，改显示上面的搜索提示（在 ima 搜「…」），不写假 URL。拿到分享链接后填这里，页面自动变成按钮。"
+          - name: relationNote
+            label: 两卡下方通栏一句
+            widget: text
+            required: false
+            hint: "两套互不重复，合起来 117 条… 建议留着。"
+          - name: steps
+            label: 怎么用
+            widget: object
+            fields:
+              - name: title
+                label: 小标题
+                widget: string
+              - name: items
+                label: 步骤
+                widget: list
+                summary: "{{title}}"
+                fields:
+                  - name: title
+                    label: 步骤名
+                    widget: string
+                  - name: text
+                    label: 说明
+                    widget: text
+              - name: note
+                label: 流程小注（小字）
+                widget: text
+                required: false
+                hint: "付费版走「申请加入 → 确认收款 → 人工开通」，不是点一下自动扣款。口径必须留。"
+          - name: hook
+            label: 钩子：想搭自己的知识库 → 线下训练营
+            widget: object
+            required: false
+            hint: "T26（12-27 老何）：知识库页里的钩子块。三项都填才渲染；不填整块不出。"
+            fields:
+              - name: line
+                label: 标题
+                widget: string
+                hint: "例如：想了解自己的知识库怎么搭？"
+              - name: text
+                label: 说明
+                widget: text
+                required: false
+              - name: label
+                label: 按钮文字
+                widget: string
+                hint: "例如：看三门训练营 →"
+              - name: href
+                label: 按钮地址
+                widget: string
+                hint: "填 /xunlianying/"
+          - name: faq
+            label: 常见问题
+            widget: object
+            fields:
+              - name: title
+                label: 小标题
+                widget: string
+              - name: items
+                label: 问答条目
+                widget: list
+                summary: "{{q}}"
+                hint: "页面上默认折叠（原生 details），点开看答案。"
+                fields:
+                  - name: q
+                    label: 问题
+                    widget: string
+                  - name: a
+                    label: 回答
+                    widget: text
+          - name: footer
+            label: 页底
+            widget: object
+            fields:
+              - name: line
+                label: 一句
+                widget: string
+              - name: cta
+                label: 按钮文字
+                widget: string
+                hint: "例如 加微信聊 →。"
+              - name: ctaHref
+                label: 按钮链接
+                widget: string
+                required: false
+                hint: "站内 #wechat 锚点写 /#wechat。留空 = 只渲染纯文字（不做成死链）。"
 
   # ---------------------------------------------------------- 首页文案
   - name: home
@@ -346,9 +1004,13 @@ singletons:
             label: 标题
             widget: string
           - name: desc
-            label: 说明
-            widget: string
-            hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`。"
+            label: 说明（两行）
+            widget: list
+            hint: "一个元素 = 一段。现在是两行：上面写的都是免费的 / 到这里才开始收钱。"
+            field:
+              name: line
+              label: 一行
+              widget: string
           - name: moreLabel
             label: 底部链接文字
             widget: string
@@ -409,63 +1071,6 @@ singletons:
                 required: false
                 hint: "打开 = 透明底描边按钮；关掉 = 实心按钮。"
 
-      # ------------------------------------------------------------ 2 · 屏 7 微信号
-      - name: faq
-        label: 常见问题 + 微信号
-        widget: object
-        fields:
-          - name: title
-            label: 标题
-            widget: string
-          - name: desc
-            label: 说明
-            widget: string
-            hint: "纯文本单行。"
-          - name: items
-            label: 五问五答
-            widget: list
-            summary: "{{q}}"
-            hint: "一問一行。问题写「怎么联系你？」这种大白话，别写书面语。"
-            fields:
-              - name: q
-                label: 问题
-                widget: string
-              - name: a
-                label: 回答
-                widget: string
-                hint: "纯文本单行。想加粗写 `**文字**`、想变红写 `*文字*`。"
-          - name: wechatCard
-            label: 加微信卡片
-            widget: object
-            fields:
-              - name: id
-                label: 锚点 id
-                widget: string
-                hint: "首屏按钮和价格区三个按钮都指向 #wechat。改这里要同时改那四处。"
-              - name: title
-                label: 两行大字
-                widget: list
-                hint: "一个元素 = 一行，不要在一个元素里塞换行。"
-                field:
-                  name: line
-                  label: 一行
-                  widget: string
-              - name: qrPlaceholder
-                label: 二维码占位字
-                widget: string
-                hint: "二维码图还没给，先显示这几个字。有图后换成图片字段。"
-              - name: wechatIdLabel
-                label: 微信号那一行
-                widget: string
-                hint: "必须保留 `{id}` —— 它会被替换成「站点设置」里的微信号。删了就显示不出号。"
-              - name: button
-                label: 按钮文字
-                widget: string
-              - name: buttonDone
-                label: 复制成功后的文字
-                widget: string
-                hint: "点一下复制微信号，按钮上会换成这几个字，2 秒后复原。"
-
       # ------------------------------------------------------------ 3 · 屏 1 首屏
       - name: hero
         label: 首屏（最上面那屏）
@@ -478,6 +1083,11 @@ singletons:
               - name: name
                 label: 名字
                 widget: string
+              - name: photo
+                label: 头像照片
+                widget: image
+                required: false
+                hint: "留空就用「何」字墨块。传正方形图，人头放中间。"
               - name: lines
                 label: 两行小字
                 widget: list
@@ -559,17 +1169,17 @@ singletons:
                   label: 一行
                   widget: string
           - name: archBar
-            label: 首屏底部架构条
+            label: 首屏底部横条（双轮驱动）
             widget: object
             fields:
               - name: title
-                label: 架构条标题
+                label: 横条标题
                 widget: string
-                hint: "这一行里的数字要用 `*数字*` 包起来才会做反白强调（例如 `*10*` 个部门），不包就是普通反白字。"
+                hint: "这一行里的数字要用 `*数字*` 包起来才会做红色强调（例如 `*2*` 套双轮驱动），不包就是普通黑字。"
               - name: note
                 label: 时间戳
                 widget: string
-                hint: "例如「2026-11 现状」。"
+                hint: "例如「2026-12 现状」。"
               - name: link
                 label: 右侧链接
                 widget: object
@@ -580,10 +1190,10 @@ singletons:
                   - name: href
                     label: 链接
                     widget: string
-              - name: departments
-                label: 十个部门
+              - name: line
+                label: 一行小字（四个轮子）
                 widget: string
-                hint: "一行排开，用间隔号 · 隔开。数字要和标题里的 *10* 对得上。"
+                hint: "一行排开，用间隔号 · 隔开。"
               - name: aside
                 label: 右侧批注
                 widget: string
@@ -601,11 +1211,17 @@ singletons:
           - name: lines
             label: 金句正文
             widget: list
-            hint: "一个元素 = 一行。两句最好，多了字会缩。"
+            hint: "一个元素 = 一行。两句最好，多了字会缩。T26（12-27）起第二行是一整排（主动性、好奇心、审美、偏见、健康。）。"
             field:
               name: line
               label: 一行
               widget: string
+          - name: redLast
+            label: 最后一行用红字
+            widget: boolean
+            required: false
+            default: false
+            hint: "勾上 = 最后一行走朱红（墨底上是 --red-text）。金句屏第二行现在用红字。"
           - name: signature
             label: 落款
             widget: string
@@ -621,7 +1237,33 @@ singletons:
           - name: footerAside
             label: 小字提示
             widget: string
-            hint: "纯文本单行。"
+            required: false
+            hint: "留空就不显示。"
+          - name: wechatCard
+            label: 微信卡（原屏 7 挪过来的）
+            widget: object
+            fields:
+              - name: id
+                label: 锚点 id
+                widget: string
+                hint: "首屏按钮和价格区三个按钮都指向 #wechat。改这里要同时改那四处。"
+              - name: caption
+                label: 二维码下面那行小字
+                widget: string
+                hint: "例如「与老何建联」。"
+              - name: qrPlaceholder
+                label: 二维码占位字
+                widget: string
+              - name: wechatIdLabel
+                label: 微信号那一行
+                widget: string
+                hint: "必须保留 `{id}` —— 它会被替换成「站点设置」里的微信号。"
+              - name: button
+                label: 按钮文字
+                widget: string
+              - name: buttonDone
+                label: 复制成功后的文字
+                widget: string
 
       # ------------------------------------------------------------ 5 · 页脚
       - name: footer
@@ -650,16 +1292,16 @@ singletons:
                 required: false
                 hint: "留空 = 只显示文字，不可点。"
 
-      # ------------------------------------------------------------ 6 · 屏 2 架构
+      # ------------------------------------------------------------ 6 · 屏 2 双轮驱动
       - name: arch
-        label: ⚠️ 组织架构图（一年才改一次，别动）
+        label: ⚠️ 双轮驱动图（两套轮子）
         widget: object
         collapsed: true
         fields:
           - name: id
             label: 锚点 id
             widget: string
-            hint: "首屏架构条的链接指向 #arch，改这里要同时改 hero.archBar.link.href。"
+            hint: "首屏底部横条的链接指向 #arch，改这里要同时改 hero.archBar.link.href。"
           - name: title
             label: 标题
             widget: string
@@ -671,91 +1313,319 @@ singletons:
               name: line
               label: 一段
               widget: string
-          - name: groups
-            label: 四组牌子
+          - name: status
+            label: 状态标签（每张卡右上角）
+            widget: string
+            hint: "例如「打造中」。两套都还在打造中，别改成「已跑通」。"
+          - name: wheels
+            label: 两套双轮
             widget: list
-            summary: "{{label}}"
-            hint: "决策 / 职能 / 业务 / 支持。每组里的行是并排的两栏：左栏常规公司要招的人，右栏我墙上这块牌子谁在干。"
+            summary: "{{no}} · {{title}}"
+            hint: "一套一个环形图：左节点是自媒体，右节点是产品（或跟学）。"
             fields:
-              - name: label
-                label: 组名
+              - name: no
+                label: 编号
                 widget: string
-              - name: rows
-                label: 行
-                widget: list
-                hint: "一行 = 左右两栏对齐的两个格子。左栏格子可以比右栏少（「决策」那组只有一格，会自己占满）。"
+                hint: "例如 01。"
+              - name: title
+                label: 这套叫什么
+                widget: string
+                hint: "例如「家装线」「AI 线」。"
+              - name: en
+                label: 英文小标（装饰用）
+                widget: string
+                hint: "例如 MEDIA × PRODUCT。"
+              - name: media
+                label: 左节点 · 自媒体
+                widget: object
                 fields:
-                  - name: left
-                    label: 左栏（常规公司要招的人）
-                    widget: list
-                    summary: "{{name}}"
-                    fields:
-                      - name: name
-                        label: 职位名
-                        widget: string
-                      - name: strong
-                        label: 加强（总经理那格）
-                        widget: boolean
-                        required: false
-                        hint: "只有「总经理」这一格打开。"
-                  - name: right
-                    label: 右栏（谁在干）
-                    widget: list
-                    summary: "{{name}}"
-                    fields:
-                      - name: name
-                        label: 牌子名
-                        widget: string
-                        hint: "可以写成「招聘部（原人事部）」这种带括号的。"
-                      - name: who
-                        label: 谁在干
-                        widget: string
-                        hint: "两处规矩：①AI 两个字要用 `**AI**` 包起来才会变青加粗，单写 AI 是黑字；②要换行用 `<br>`，不要用 Markdown，也不要真按回车。"
-                      - name: me
-                        label: 我的名字在这一格
-                        widget: boolean
-                        required: false
-                        hint: "打开后这格左边会变成一条红竖条、牌名变深红。全屏只允许两格：总经理、招聘部。"
-                      - name: variant
-                        label: 单元格描边（已停用）
-                        widget: select
-                        options: [biz, hr]
-                        required: false
-                        hint: "v2 起这个字段不再影响任何颜色，改用上面的「我的名字在这一格」。留着只是为不丢旧数据。"
-          - name: staff
-            label: 员工名单
+                  - name: kind
+                    label: 类型
+                    widget: string
+                    hint: "例如「自媒体」。"
+                  - name: name
+                    label: 名字
+                    widget: string
+                    hint: "太长想手动断行，在要断的地方写 `<br>`（例如「老何的AI内容<br>实验田」）。"
+              - name: product
+                label: 右节点 · 产品 / 跟学
+                widget: object
+                fields:
+                  - name: kind
+                    label: 类型
+                    widget: string
+                    hint: "例如「线上产品」「跟学」。"
+                  - name: name
+                    label: 名字
+                    widget: string
+              - name: forward
+                label: 上弧文字（自媒体 → 产品）
+                widget: string
+                hint: "例如「导流 →」。"
+              - name: backward
+                label: 下弧文字（产品 → 自媒体）
+                widget: string
+                hint: "例如「← 选题来源 · 营收」。"
+              - name: caption
+                label: 图下面一句话
+                widget: string
+                hint: "想断成两行就在分号后写 `<br>`（例如 `前半句；<br>后半句。`），不写就由浏览器自己折。"
+          - name: quote
+            label: 底部金句
+            widget: string
+            hint: "想标红哪几个字，用 `*文字*` 包起来。"
+
+      # ------------------------------------------------------------ 7 · 屏 3 家装双轮
+      - name: houseWheel
+        label: 屏 3 · 家装双轮
+        widget: object
+        hint: "两张节点卡（自媒体轮 / 产品轮）。卡片里的 linkHref 留空 = 整条链接不渲染（不留一个点不动的「关注」）。"
+        fields:
+          - name: id
+            label: 锚点 id
+            widget: string
+          - name: title
+            label: 标题
+            widget: string
+          - name: en
+            label: 英文小标（两行）
+            widget: string
+            hint: "两行用 \\n 隔开，例如 `WHEEL 01\\nMEDIA × PRODUCT`。纯装饰，读屏不读。"
+          - name: desc
+            label: 说明（两行）
+            widget: list
+            hint: "一个元素 = 一段。"
+            field:
+              name: line
+              label: 一行
+              widget: string
+          - name: status
+            label: 状态标签
+            widget: string
+            hint: "例如「打造中」。跟屏 2 一致，别写成「已跑通」。"
+          - name: media
+            label: 左卡 · 自媒体轮
             widget: object
             fields:
-              - name: title
-                label: 标题
+              - name: kind
+                label: 类型小标签
                 widget: string
-              - name: note
-                label: 右上角小字
+                hint: "例如「自媒体」。「家居雷达」是账号名，轮子叫「家装双轮」，别互相改。"
+              - name: name
+                label: 名字
                 widget: string
-              - name: columns
-                label: 五个岗位
+              - name: desc
+                label: 一句说明
+                widget: string
+              - name: facts
+                label: 短数据（2–3 条）
                 widget: list
-                summary: "{{key}}"
-                hint: "一列一个岗位。名字数要和标题里的「15 个模型，五个岗」对得上。"
-                fields:
-                  - name: key
-                    label: 岗位
-                    widget: string
-                    hint: "例如「推理 · 写稿岗」。中间是间隔号 · 。"
-                  - name: members
-                    label: 该岗的模型
-                    widget: list
-                    hint: "一个元素 = 一行，一列竖着排。"
-                    field:
-                      name: member
-                      label: 模型名
-                      widget: string
+                hint: "一条一个字符串，「数字 + 单位」写一起（例如「5 万+ 粉丝」）。横向等宽排。"
+                field:
+                  name: fact
+                  label: 一条
+                  widget: string
+              - name: linkLabel
+                label: 链接文字
+                widget: string
+              - name: linkHref
+                label: 链接地址
+                widget: string
+                required: false
+                hint: "留空 = 整条不渲染（公众号主页还没给就先空着，别编一个）。"
+              - name: searchNote
+                label: 搜索提示（没链接时显示）
+                widget: string
+                required: false
+                hint: "例：在抖音、小红书、视频号、B站 搜账号名。只在链接地址为空时显示。"
+              - name: shot
+                label: 账号主页截图
+                widget: image
+                required: false
+                hint: "竖图（手机主页截图）。留空不显示图。"
+          - name: product
+            label: 右卡 · 产品轮
+            widget: object
+            fields:
+              - name: kind
+                label: 类型小标签
+                widget: string
+                hint: "例如「线上产品」。"
+              - name: name
+                label: 名字
+                widget: string
+              - name: desc
+                label: 一句说明
+                widget: string
+              - name: facts
+                label: 短数据（2–3 条）
+                widget: list
+                hint: "一条一个字符串。"
+                field:
+                  name: fact
+                  label: 一条
+                  widget: string
+              - name: linkLabel
+                label: 链接文字
+                widget: string
+              - name: linkHref
+                label: 链接地址
+                widget: string
+                required: false
+                hint: "留空 = 整条不渲染。"
+              - name: searchNote
+                label: 搜索提示（没链接时显示）
+                widget: string
+                required: false
+                hint: "例：在抖音、小红书、视频号、B站 搜账号名。只在链接地址为空时显示。"
+              - name: shot
+                label: 账号主页截图
+                widget: image
+                required: false
+                hint: "竖图（手机主页截图）。留空不显示图。"
+          - name: moreLabel
+            label: 底部链接文字
+            widget: string
+            required: false
+            hint: "T31（12-27）起留空 —— 屏 3 底部「看家居雷达档案 →」已去掉（节点卡里已有同一条）；留空 = 整条不渲染。"
+          - name: moreHref
+            label: 底部链接地址
+            widget: string
+            required: false
+            hint: "同上，留空即可（要恢复就填 /laohe-jiaju/）。"
 
-      # ------------------------------------------------------------ 7 · 屏 3/4/5 标题
+      # ------------------------------------------------------------ 8 · 屏 4 AI新媒体双轮
+      - name: aiWheel
+        label: 屏 4 · AI新媒体双轮
+        widget: object
+        hint: "结构同屏 3，另多一个 updates（原内容流屏并进来：3 条最新文章的行标签）。"
+        fields:
+          - name: id
+            label: 锚点 id
+            widget: string
+          - name: title
+            label: 标题
+            widget: string
+          - name: en
+            label: 英文小标（两行）
+            widget: string
+            hint: "两行用 \\n 隔开，例如 `WHEEL 02\\nMEDIA × TRAINING`。"
+          - name: desc
+            label: 说明（两行）
+            widget: list
+            field:
+              name: line
+              label: 一行
+              widget: string
+          - name: status
+            label: 状态标签
+            widget: string
+          - name: media
+            label: 左卡 · 自媒体轮
+            widget: object
+            fields:
+              - name: kind
+                label: 类型小标签
+                widget: string
+              - name: name
+                label: 名字
+                widget: string
+              - name: desc
+                label: 一句说明
+                widget: string
+              - name: facts
+                label: 短数据（2–3 条）
+                widget: list
+                field:
+                  name: fact
+                  label: 一条
+                  widget: string
+              - name: linkLabel
+                label: 链接文字
+                widget: string
+              - name: linkHref
+                label: 链接地址
+                widget: string
+                required: false
+                hint: "留空 = 整条不渲染。"
+              - name: searchNote
+                label: 搜索提示（没链接时显示）
+                widget: string
+                required: false
+                hint: "例：在抖音、小红书、视频号、B站 搜账号名。只在链接地址为空时显示。"
+              - name: shot
+                label: 账号主页截图
+                widget: image
+                required: false
+                hint: "竖图（手机主页截图）。留空不显示图。"
+          - name: product
+            label: 右卡 · 产品轮
+            widget: object
+            fields:
+              - name: kind
+                label: 类型小标签
+                widget: string
+              - name: name
+                label: 名字
+                widget: string
+              - name: desc
+                label: 一句说明
+                widget: string
+              - name: facts
+                label: 短数据（2–3 条）
+                widget: list
+                field:
+                  name: fact
+                  label: 一条
+                  widget: string
+              - name: linkLabel
+                label: 链接文字
+                widget: string
+              - name: linkHref
+                label: 链接地址
+                widget: string
+                required: false
+                hint: "留空 = 整条不渲染。产品轮指向独立页 /xunlianying/。"
+          - name: updates
+            label: 最近在更的文/视频（标签）
+            widget: object
+            hint: "三条行数据由「文章」集合自动读（最新的 3 篇），这里只放文字标签。"
+            fields:
+              - name: label
+                label: 小标签
+                widget: string
+                hint: "例如「最近在更的文/视频」。"
+              - name: moreLabel
+                label: 底部链接文字
+                widget: string
+              - name: moreHref
+                label: 底部链接地址
+                widget: string
+              - name: rowLinkLabel
+                label: 每行右侧链接文字
+                widget: string
+                hint: "例如「读 →」。"
+              - name: slugs
+                label: 手动指定三篇（slug，按显示顺序）
+                widget: list
+                required: false
+                hint: "T27（12-27 老何）：屏 4 三行手挑的文章 slug，如 transferable-skill / creator-niche / workbuddy-knowledge。留空 = 非方法论最新 3 篇。"
+          - name: moreLabel
+            label: 底部链接文字
+            widget: string
+            required: false
+            hint: "T25（12-27）起留空 —— 屏 4 底部「看 AI 内容实验田 →」已去掉；留空 = 整条不渲染。"
+          - name: moreHref
+            label: 底部链接地址
+            widget: string
+            required: false
+            hint: "同上，留空即可（要恢复就填 /shiyantian/）。"
+
+      # ------------------------------------------------------------ 9 · 屏 5 工具区
       - name: tools
         label: 工具区 · 大标题
         widget: object
-        hint: "三张卡的内容在左边「工具」集合里，这里只放屏标题。"
+        hint: "9 份 Skills 的卡片内容在左边「工具」集合里，这里只放屏标题 + 第 10 张知识库卡。"
         fields:
           - name: title
             label: 标题
@@ -767,57 +1637,57 @@ singletons:
           - name: moreLabel
             label: 底部链接文字
             widget: string
-            hint: "必须保留 `{count}` —— 它会被替换成工具条数。"
+            hint: "必须保留 `{count}` —— 它会被替换成 Skills 条数（现在是 9）。"
           - name: moreHref
             label: 底部链接地址
             widget: string
           - name: cardLinkLabel
             label: 卡片内链接文字
             widget: string
+          - name: knowledge
+            label: 家装知识库卡（通栏一张）
+            widget: object
+            hint: "它不是 Skill，不进 3×3 网格（多一格就把「9 个 skills」这个数破了）。"
+            fields:
+              - name: tag
+                label: 角标
+                widget: string
+                hint: "例如「开源 · 整理中」。中间是间隔号 · 。"
+              - name: title
+                label: 标题
+                widget: string
+              - name: desc
+                label: 说明
+                widget: string
+              - name: status
+                label: 状态票签
+                widget: string
+                hint: "例如「整理中」。不许写「即将上线」。"
+              - name: img
+                label: 配图（通栏卡左侧 3:4）
+                widget: image
+                required: false
+                hint: "同套 riso 插画，现为 /uploads/zhishiku-ai.jpg。留空 = 卡片不出图。"
+              - name: hookLabel
+                label: 钩子行文字（→ 线下训练营）
+                widget: string
+                required: false
+                hint: "T26：例如 想了解自己的知识库怎么搭？来老何的线下训练营 →（和下一项一起填才出）。"
+              - name: hookHref
+                label: 钩子行地址
+                widget: string
+                required: false
+                hint: "/xunlianying/"
+              - name: linkLabel
+                label: 链接文字
+                widget: string
+              - name: href
+                label: 链接地址
+                widget: string
+                required: false
+                hint: "留空 = 只渲染文字，不做成链接（仓库或文档还没放出来就先空着）。"
 
-      - name: works
-        label: 作品区 · 大标题
-        widget: object
-        hint: "三张卡的内容在左边「作品」集合里，这里只放屏标题。"
-        fields:
-          - name: title
-            label: 标题
-            widget: string
-          - name: desc
-            label: 说明
-            widget: string
-          - name: moreLabel
-            label: 底部链接文字
-            widget: string
-          - name: moreHref
-            label: 底部链接地址
-            widget: string
-          - name: cardLinkLabel
-            label: 卡片内链接文字
-            widget: string
-
-      - name: feed
-        label: 文章区 · 大标题
-        widget: object
-        hint: "三条内容在左边「文章」集合里，这里只放屏标题。"
-        fields:
-          - name: title
-            label: 标题
-            widget: string
-          - name: desc
-            label: 说明
-            widget: string
-          - name: moreLabel
-            label: 底部链接文字
-            widget: string
-          - name: moreHref
-            label: 底部链接地址
-            widget: string
-          - name: rowLinkLabel
-            label: 每行右侧链接文字
-            widget: string
-
-      # ------------------------------------------------------------ 8 · 站名与导航
+      # ------------------------------------------------------------ 10 · 站名与导航
       - name: site
         label: 站名与导航（基本不动）
         widget: object
@@ -835,7 +1705,7 @@ singletons:
             label: 顶部导航
             widget: list
             summary: "{{label}}"
-            hint: "五项，顺序就是导航顺序。"
+            hint: "六项（作品 / 文章 / 工具 / 知识库 / 合作 / 关于），顺序就是导航顺序。"
             fields:
               - name: label
                 label: 文字

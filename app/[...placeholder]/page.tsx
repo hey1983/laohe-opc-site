@@ -47,21 +47,26 @@ export default async function PlaceholderPage({
 
   return (
     <div className="plain">
-      <h1 className="plain__title">{entry?.title ?? "页面"}</h1>
-      <p className="plain__lead">
-        这一页还没上线。首页八屏已经交付，其余页面按顺序铺。
-      </p>
-      <p className="plain__note">路由：/{path}/</p>
-      <div className="plain__rule">
-        <Link href="/" className="tlink">
-          回首页
-        </Link>
-        <Link href="/works/" className="tlink">
-          作品
-        </Link>
-        <Link href="/articles/" className="tlink">
-          文章
-        </Link>
+      {/* 页头暗带：和 /knowledge/ 等内页同一套（暗底 + 骨白 + 黄铜细线），
+          文案一个字不改 —— 标题、lead、路由注记原样搬进 band__in */}
+      <header className="band skin-kiln tex-grain tex-scan plain__band">
+        <div className="band__in plain__band-in">
+          <h1 className="plain__title">{entry?.title ?? "页面"}</h1>
+          <p className="plain__lead">
+            这一页还没上线。首页八屏已经交付，其余页面按顺序铺。
+          </p>
+          <p className="plain__note">路由：/{path}/</p>
+        </div>
+      </header>
+      <div className="plain__body">
+        <div className="plain__rule">
+          <Link href="/" className="tlink">
+            回首页
+          </Link>
+          <Link href="/articles/" className="tlink">
+            文章
+          </Link>
+        </div>
       </div>
     </div>
   );

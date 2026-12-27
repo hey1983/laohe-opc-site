@@ -48,8 +48,8 @@ export default async function WorkDetailPage({
 
   return (
     <DetailShell
-      backHref="/works/"
-      backLabel="作品"
+      backHref="/laohe-jiaju/"
+      backLabel="家装双轮"
       tag="作品"
       title={work.title}
       summary={work.summary}

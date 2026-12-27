@@ -14,12 +14,12 @@ export default function ToolsIndexPage() {
     <IndexList
       eyebrow="TOOLKIT"
       title="工具"
-      desc="我把自己的工序做成了能跑的东西。你能拿走的，都在这里。"
+      desc="把工序做成可运行的 Skills：九份开源技能，覆盖内容生产的全链路。"
       items={tools.map((tool) => ({
         href: `/tools/${tool.slug}/`,
         title: tool.title,
         summary: tool.summary,
-        meta: tool.typeLabel,
+        meta: tool.group ? `${tool.group} · ${tool.typeLabel}` : tool.typeLabel,
       }))}
       empty="工具还在整理，先看首页。"
     />

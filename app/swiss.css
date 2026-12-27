@@ -196,6 +196,16 @@
   align-items: flex-start;
   gap: 20px;
 }
+/* 真人照：铺满方框，等比裁切；墨块的三道内描边在照片上会变成脏边，去掉 */
+.avatar--photo {
+  box-shadow: none;
+}
+.avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
 .who__name {
   font-size: 30px;
   letter-spacing: 0.02em;
@@ -207,6 +217,16 @@
   line-height: 1.9;
   letter-spacing: 0.02em;
   color: var(--k2);
+  /* 手机端折行时避免最后一行只剩「中）」这种尾巴 */
+  text-wrap: pretty;
+}
+/* 每行单独成块再均分：用 <br> 分段时 balance 只管住整块，第二行还是会 17+2 折 */
+.who__line {
+  display: block;
+  text-wrap: balance;
+}
+.who__desc .nowrap {
+  white-space: nowrap;
 }
 
 /* 右上那根竖条：v2 是 1px 淡线（装帧线），瑞士版改成 52px 实心红块 */
@@ -273,7 +293,8 @@
   grid-template-columns: 38px auto 1fr;
   gap: 16px;
   align-items: baseline;
-  padding: 20px 0;
+  /* 2026-12-21 三条数据加到五条：20px 上下留白会把第五条推到按钮上，收到 12px */
+  padding: 12px 0;
   border: 0;
   border-top: 1px solid var(--k2);
   border-radius: 0;
@@ -318,7 +339,8 @@
 }
 
 .btns {
-  top: 548px;
+  /* 2026-12-21 数据加到五条后表格止于 550，原 548 会顶住按钮，下移到 568 */
+  top: 568px;
 }
 .btn {
   height: 48px;
@@ -391,6 +413,8 @@
   font-weight: 900;
   letter-spacing: 0.01em;
   color: var(--k1);
+  /* 手机端折行时均分，避免「1 个人在 / 转」 */
+  text-wrap: balance;
 }
 .archbar__title em {
   color: var(--red);
@@ -525,6 +549,225 @@
   color: var(--p1);
 }
 
+/* ============================================================
+   屏 2 · 两套双轮驱动（2026-12-21 替换原「十块牌子」部门图）
+   ------------------------------------------------------------
+   每套一个环形图：左节点 = 自媒体（红竖条 = 老何亲手做），
+   右节点 = 产品 / 跟学（纸白竖条）。圆环顺时针：上弧 导流 →，下弧 ← 选题来源 · 营收。
+   环与箭头是 SVG（ArchScreen.tsx），节点是 HTML 绝对定位在环的左右切点上。
+   尺寸全部走百分比 + 容器查询单位 cqw：窄屏整图等比缩，不换版式。
+   ============================================================ */
+.wheels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 56px;
+}
+.wheel {
+  container-type: inline-size;
+  border-top: 1px solid #3a3a35;
+  padding-top: 20px;
+}
+.wheel__head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+.wheel__no {
+  font-family: var(--font-mono);
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #ff4f42;
+}
+.wheel__id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.wheel__title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  color: var(--p1);
+}
+.wheel__en {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--on-ink-3);
+}
+.wheel__status {
+  margin-left: auto;
+  padding: 3px 9px;
+  border: 1px solid #4a4a44;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--on-ink-2);
+  white-space: nowrap;
+}
+.wheel__stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 560 / 360;
+}
+.wheel__ring {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wheel__circle {
+  fill: none;
+  stroke: #5a5a52;
+  stroke-width: 2;
+}
+.wheel__arrow {
+  fill: var(--p1);
+}
+/* T22-B（站主：「这里也做一个在滚动的动效」）：屏 2 飞轮随滚动顺时针转。
+   只转 SVG 里的 .wheel__spin（两个箭头 + 一段约 1/4 圈的朱红弧光 .wheel__arc）——
+   绕环心 (280,180) 转；圆环 .wheel__circle 是对称整圆不用转；HTML 节点 / 弧文字在 SVG 外，
+   纹丝不动、保持正立。
+   进度绑屏 2 的进出（view-timeline 打在 .screen--arch 上）：屏滚进视口 → 滚出视口 转一整圈，
+   正滚正转、回滚倒转。CSS 滚动驱动（Chrome/Edge 115+ 原生），不支持的浏览器静静不动（渐进增强）；
+   prefers-reduced-motion 不转。 */
+.wheel__spin {
+  transform-box: view-box;
+  transform-origin: 280px 180px;
+}
+.wheel__arc {
+  fill: none;
+  stroke: #ff4f42;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .screen--arch {
+      view-timeline-name: --arch;
+      view-timeline-axis: block;
+    }
+    .wheel__spin {
+      animation: wheel-spin linear both;
+      animation-timeline: --arch;
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+@keyframes wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* 节点：宽 32.14% = 180/560，左节点左缘 50/560，右节点左缘 330/560 */
+.wheel__node {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  box-sizing: border-box;
+  width: 32.14%;
+  min-height: 26%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 10px 10px 16px;
+  background: #1a1a18;
+  border: 1px solid #3a3a35;
+}
+.wheel__node--media {
+  left: 8.93%;
+  box-shadow: inset 3px 0 0 #ff4f42;
+}
+.wheel__node--product {
+  left: 58.93%;
+  box-shadow: inset 3px 0 0 var(--p1);
+}
+.wheel__kind {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--on-ink-3);
+}
+.wheel__name {
+  font-size: 21px;
+  font-size: clamp(12px, 3.55cqw, 21px);
+  font-weight: 900;
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+  color: var(--p1);
+}
+.wheel__flow {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-size: clamp(12px, 2.55cqw, 15px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--on-ink);
+  white-space: nowrap;
+}
+.wheel__flow--top {
+  top: 1.5%;
+}
+.wheel__flow--bottom {
+  bottom: 1.5%;
+}
+.wheel__caption {
+  margin: 10px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #2e2e2a;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--on-ink-2);
+}
+.wheel-quote {
+  margin-top: 56px;
+  padding-top: 28px;
+  border-top: 1px solid #3a3a35;
+}
+.wheel-quote__text {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--p1);
+  text-wrap: balance;
+}
+.screen--arch .wheel-quote__text em {
+  font-style: normal;
+  color: #ff4f42;
+}
+@media (max-width: 1023px) {
+  .wheels {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .wheel-quote__text {
+    font-size: 24px;
+  }
+}
+/* 手机宽度下节点内边距收紧：350px 宽时内文从 84px 放到 92px，
+   「老何的家居雷达」7 个字正好一行，不会把「达」甩到第二行 */
+@container (max-width: 420px) {
+  .wheel__node {
+    padding: 8px 6px 8px 12px;
+  }
+}
+
 /* 屏头文字容器：grid 第二列。标题太长时靠 minmax(0,1fr) 自己折行 */
 .cap__txt {
   min-width: 0;
@@ -574,6 +817,40 @@
 }
 .card__more {
   border-bottom: 2px solid var(--k1);
+}
+
+/* ============================================================
+   屏 3 · 开源 Skills（2026-12-21）
+   ------------------------------------------------------------
+   9 份技能没有缩略图，卡片改成紧凑的文字卡：编号 + 分组 + 类型，
+   标题 / 一句说明 / 详情链接。3×3 排布，一屏看完。
+   ============================================================ */
+.g3--skills {
+  gap: 20px;
+}
+.card--skill {
+  min-height: 0;
+  padding: 22px 24px 18px;
+}
+.card--skill .card__head {
+  align-items: baseline;
+}
+.card__group {
+  margin-right: auto;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--k3);
+}
+.card--skill .card__name {
+  margin-top: 18px;
+  font-size: 24px;
+  line-height: 1.32;
+}
+.card--skill .card__desc {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.75;
 }
 
 /* ============================================================
@@ -651,11 +928,19 @@
   align-items: baseline;
 }
 .nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-size: 26px;
   font-weight: 900;
   letter-spacing: -0.01em;
 }
+.nav__logo {
+  flex: 0 0 auto;
+  display: block;
+}
 .nav__mark {
+  margin-left: 0;
   font-size: 11px;
   letter-spacing: 0.22em;
   color: var(--k3);
@@ -682,9 +967,113 @@
   background: var(--k1);
   border-top: 1px solid #2e2e2a;
 }
+.foot__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: var(--sp-2);
+}
+.foot__logo {
+  flex: 0 0 auto;
+  display: block;
+}
 .foot__name {
+  margin-bottom: 0;
   font-weight: 900;
   letter-spacing: 0.02em;
+}
+.quote__logo {
+  display: block;
+}
+/* 印章「老何」两个字上下排。
+   原来靠 writing-mode: vertical-rl 让浏览器自己竖排，桌面正常，手机上
+   被 flex 重新排成横排，读出来成了「何老」—— 改成逐字 span + flex 竖列，两端一致。 */
+.quote__mark {
+  flex-direction: column;
+  writing-mode: horizontal-tb;
+  gap: 2px;
+}
+.quote__mark span {
+  line-height: 1;
+}
+
+/* 金句屏两栏：左金句 / 右微信卡（2026-12-21 原屏 7 的微信卡并入） */
+.quote-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 72px;
+  align-items: center;
+}
+.quote-grid .quote {
+  min-width: 0;
+}
+.qwx {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 20px 24px;
+  background: var(--p0);
+  color: var(--k1);
+  border-top: 8px solid var(--red);
+}
+.qwx__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  color: var(--k3);
+}
+.qwx__box img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.qwx__cap {
+  margin-top: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--k1);
+}
+.qwx__id {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--k3);
+}
+.qwx .qr__btn {
+  width: 100%;
+  margin-top: 16px;
+}
+/* 金句屏变成两栏后，左栏只剩 866px：68px 时第二行 12 个字会顶到右下印章上。
+   桌面收到 56px（12×56=672，印章从 762 起，留出 90px 空隙）。窄屏走 globals 的阶梯。 */
+@media (min-width: 1024px) {
+  .quote-grid .quote__line {
+    font-size: 56px;
+  }
+}
+/* T26（12-27 老何）：金句第二行做成一排 + 用红字。
+   「主动性、好奇心、审美、偏见、健康。」17 个字 × 56px ≈ 950，左栏只有 866 → 这一行桌面收到 48px
+   （17×48 ≈ 816，含标点字距约 807）；红走暗场红 --red-text（墨底上对比度 5.6:1，--red 只有 3 出头）。 */
+.quote__line--red {
+  color: var(--red-text);
+}
+@media (min-width: 1024px) {
+  .quote-grid .quote__line--red {
+    font-size: 48px;
+  }
+}
+@media (max-width: 1023px) {
+  .quote__line--red {
+    font-size: 38px;
+  }
 }
 .foot__links {
   gap: 20px;
@@ -884,7 +1273,8 @@
   color: var(--k1);
 }
 .detail__lead {
-  max-width: 60ch;
+  /* T21：去掉 60ch 的收窄，导语与标题/封面/正文同栏宽 */
+  max-width: none;
   margin: 0 0 32px;
   font-size: 19px;
   line-height: 1.7;
@@ -990,10 +1380,15 @@
 /* ============================================================
    正文（.prose）
    ------------------------------------------------------------
-   正文宽度单独收窄到 62ch：标题可以撑满，正文超过 62 个字符一行眼睛会串行。
+   T21：正文不再单独收窄到 62ch —— 老何：「文章的宽幅不够，太窄了，跟上面齐平」。
+   标题 / 导语 / 封面 / 正文现在同一条 732px 栏宽（.detail__inner 860 − 左右各 64）。
    行高 1.85 是中文长文里比较舒服的档，再高就散了。
    ============================================================ */
 .prose {
+  max-width: none;
+}
+/* 训练营页（/xunlianying）不是详情页，正文原本就是 62ch 的窄栏，T21 只放开详情页，这里保持原样 */
+.arc__prose .prose {
   max-width: 62ch;
 }
 .prose__p {
@@ -1062,6 +1457,52 @@
   font-weight: 700;
 }
 
+/* ============================================================
+   T20 · 正文插图（公众号文章导入）与黑粗
+   ------------------------------------------------------------
+   正文栏宽（T21 起与标题/封面同宽 732）：图不超过栏宽；竖长的手机截图按 92vh 封顶并居中，
+   免得一张图占掉一屏半。线框用 --line，和详情页封面同一做法。
+   点图放大靠外层 <a target="_blank">，这里只给 cursor 提示。
+   ============================================================ */
+.prose__fig {
+  margin: 30px 0;
+}
+.prose__fig a {
+  display: block;
+  cursor: zoom-in;
+}
+.prose__fig img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 92vh;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+}
+.prose__strong {
+  font-weight: 700;
+  color: var(--k1);
+}
+
+/* T21 · 并排图：一行写多张 `![]() ![]() ![]()` 时等宽平分这一行 */
+.prose__row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 30px 0;
+}
+.prose__row .prose__fig {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.prose__row .prose__fig img {
+  width: 100%;
+  max-height: none;
+  margin: 0;
+}
+
 /* 窄屏：目录行改两行（标题一行、meta 一行），箭头仍在右侧 */
 @media (max-width: 760px) {
   .idx__inner,
@@ -1100,6 +1541,9 @@
   }
   .prose__h2 {
     font-size: 24px;
+  }
+  .prose__row {
+    gap: 8px;
   }
   /*
    * 手机上的屏标题。--fs-h2 写死 56px 只在桌面成立：
@@ -1177,5 +1621,1756 @@
   }
   .cap__en {
     display: none;
+  }
+
+  /* 金句屏：窄屏一栏，微信卡跟在落款下面，宽度收住 */
+  .quote-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  .qwx {
+    width: 280px;
+    max-width: 100%;
+  }
+}
+
+/* 金句字号：swiss 的 :root 把 --fs-d2 定成 68px，会盖掉 globals 窄屏的阶梯，
+   手机上两句金句被拆成五行。这里按 globals 的设计值补回来，并让折行均分。 */
+@media (max-width: 1023px) {
+  :root {
+    --fs-d2: 44px;
+  }
+  .quote__line {
+    text-wrap: balance;
+  }
+}
+@media (max-width: 400px) {
+  :root {
+    --fs-d2: 34px;
+  }
+}
+
+/* ============================================================================
+   双轮改版 v2 · 屏 3 / 屏 4（2026-12 新增）
+   ----------------------------------------------------------------------------
+   屏头照旧 ScreenCap（两行英文小标 en 来自 content）。
+   主体是两张节点卡：自媒体轮 / 产品轮 —— 桌面 2 列等宽，≤900px 单列堆叠。
+   卡片语言跟屏 5 的 skills 卡同源：纸面 + 1px 墨线；状态票签走等宽灰字 + 细线
+   （跟屏 2 的 .wheel__status 同款），红不做标签色。
+
+   屏 4 底部多一段更新流（原内容流屏并进来）：小标签 + 三行 .row（复用既有
+   .row 版式，不动它一个字），日期用页面里 formatDate() 换成 2026.10。
+   ========================================================================== */
+
+.wstatus-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--sp-3);
+}
+.wnode__status {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  color: var(--k3);
+  white-space: nowrap;
+}
+.wpair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gutter);
+}
+.wnode {
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-5);
+  border: 1px solid var(--k1);
+  background: var(--p0);
+}
+.wnode__kind {
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--k3);
+}
+.wnode__name {
+  margin-top: var(--sp-3);
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--k1);
+}
+.wnode__desc {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-b3);
+  line-height: 1.75;
+  color: var(--k3);
+}
+/* facts：2–3 条等宽短句横排（文案自带「5 万+ 粉丝」这种数字+单位，不另造 label） */
+.wnode__facts {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+.wnode__facts li {
+  flex: 1 1 0;
+  min-width: 80px;
+  padding-right: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-b3);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--k1);
+}
+.wnode__facts li:last-child {
+  padding-right: 0;
+}
+/* 链接：linkHref 为空时组件不渲染这个节点（不留一条点不动的「关注」） */
+.wnode__link {
+  align-self: flex-start;
+  margin-top: var(--sp-5);
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--k1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-b2);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--k1);
+}
+.wnode__link:hover {
+  color: var(--red-deep);
+  border-color: var(--red-deep);
+}
+
+/* 屏 4 · 更新流：小标签 + .row（行内样式全复用，只在外面加一节间距） */
+.wupdates {
+  margin-top: var(--sp-7);
+}
+.wupdates__label {
+  margin-bottom: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--k3);
+}
+
+/* ============================================================================
+   屏 5 · 家装知识库卡（3×3 Skills 网格后面的通栏一张）
+   ----------------------------------------------------------------------------
+   它不是一个 Skill，所以不塞进 3×3（多一格就把「9 个 skills」的计数破了）。
+   虚线框 = 「还在整理」的提示，跟 .pkg--dashed 一个意思；
+   href 为空时右侧只出纯文字（没有下划线、没有箭头），不像个能点的东西。
+   ========================================================================== */
+.kcard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: var(--sp-4) var(--sp-6);
+  margin-top: var(--gutter);
+  padding: var(--sp-5);
+  border: 1px dashed var(--k3);
+  background: var(--p0);
+}
+/* T25（12-27 老何）：通栏卡左侧补一张 3:4 riso 插画（img 留空时 kcard--shot 不挂，版式回到纯两栏） */
+.kcard--shot {
+  grid-template-columns: 128px minmax(0, 1fr) 200px;
+  align-items: start;
+}
+.kcard__shot {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--p1);
+  overflow: hidden;
+}
+.kcard__shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+}
+/* T26：知识库卡里的钩子行（→ /xunlianying/）。等宽小字 + 墨底线，跟 .kcard__link 同族但不抢右侧入口 */
+.kcard__hook {
+  display: inline-block;
+  margin-top: var(--sp-3);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--k1);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--k1);
+}
+.kcard__hook:hover {
+  color: var(--red-deep);
+  border-color: var(--red-deep);
+}
+.kcard__tag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--k3);
+}
+.kcard__name {
+  margin-top: var(--sp-3);
+  font-family: var(--font-serif);
+  font-size: var(--fs-h3);
+  font-weight: 900;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: var(--k1);
+}
+.kcard__desc {
+  max-width: 62ch;
+  margin-top: var(--sp-3);
+  font-size: var(--fs-b3);
+  line-height: 1.75;
+  color: var(--k3);
+}
+.kcard__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  text-align: right;
+}
+.kcard__status {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  color: var(--k3);
+  white-space: nowrap;
+}
+.kcard__link,
+.kcard__note {
+  font-family: var(--font-mono);
+  font-size: var(--fs-b2);
+  line-height: 1.5;
+  color: var(--k3);
+}
+.kcard__link {
+  padding-bottom: var(--sp-1);
+  border-bottom: 1px solid var(--k1);
+  font-weight: 700;
+  color: var(--k1);
+}
+.kcard__link:hover {
+  color: var(--red-deep);
+  border-color: var(--red-deep);
+}
+
+/* ---- 窄屏：屏 3/4 两栏变单列（任务定的 900），知识库卡侧栏落到底部 ---- */
+@media (max-width: 900px) {
+  .wpair {
+    grid-template-columns: 1fr;
+    gap: var(--sp-5);
+  }
+  .kcard {
+    grid-template-columns: 1fr;
+  }
+  /* T25：带图时窄屏两栏（图 + 正文），侧栏落到底部整行 */
+  .kcard--shot {
+    grid-template-columns: 110px minmax(0, 1fr);
+    align-items: start;
+  }
+  .kcard__side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+  }
+  .kcard--shot .kcard__side {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- 手机（≤760，跟目录页/详情页同一档）：内边距收，标题降一档 ---- */
+@media (max-width: 760px) {
+  /*
+    内容流行（.row）在手机上的版式：本文件的 .row 是不分层的覆盖层规则
+    （flex 单行 + .row__title flex:1），会盖掉 globals.css 里 @layer components
+    的窄屏换行 —— 390 宽下标题只剩约 40px，被压成一字一行的竖条。
+    所以换行和顺序要在这里补一遍（只动 ≤760，桌面单行不受影响）：
+      第一行：标题整行大字
+      第二行：01 · 栏目 …… 日期　读 →
+    order 只改视觉顺序，DOM 不动（仍是 日期/栏目/标题/读）。
+  */
+  .row {
+    flex-wrap: wrap;
+    gap: var(--sp-2) var(--sp-3);
+    padding: 22px 0;
+  }
+  .row__title {
+    order: 1;
+    flex: 1 0 100%;
+    font-size: 22px;
+  }
+  .row__cat {
+    order: 2;
+    flex: 0 0 auto;
+  }
+  .row__date {
+    order: 3;
+    flex: 1;
+    text-align: right;
+  }
+  .row__go {
+    order: 4;
+    flex: 0 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .wnode {
+    padding: var(--sp-4);
+  }
+  /* facts 在手机上仍保持一条横排三等分：3 条短句加起来约 210px，
+     375 屏卡片内宽 303px 放得下。改成 2+1 折行会在最后一行留一个空列，
+     反而看不出「三个数并排」。真要放不下，min-width: 80px 会让它自己折。 */
+  .kcard {
+    padding: var(--sp-4);
+  }
+  .kcard--shot {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+}
+
+/* ============================================================================
+   账号主页截图（2026-12-21 老何：屏 3/4 太干，放账号截图）
+   ----------------------------------------------------------------------------
+   竖图（手机主页截图）。首页节点卡：左侧 112px 缩略图，正文在右；
+   子页 media 块：正文在左、200px 竖图在右。shot 留空时这些类不出现，版面不变。
+   ========================================================================== */
+/* T24：缩略位从 112px 放宽到 150px —— 112px 时什么图都认不出（老何：「根本看不出是什么」） */
+.wnode--shot {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  column-gap: var(--sp-4);
+  align-items: start;
+}
+.wnode__shot {
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--p1);
+  overflow: hidden;
+}
+.wnode__shot img {
+  display: block;
+  width: 100%;
+  /* T24：缩略位改成 3:4（原 9/16）—— 现在放的三张都是 3:4：作品九宫格 / 课程名片 / 概念插画 */
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+}
+.wnode__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.wnode__note {
+  margin-top: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.6;
+  color: var(--k3);
+}
+@media (max-width: 600px) {
+  .wnode--shot {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+}
+
+/* ============================================================================
+   /knowledge/ · 家装知识库（ima 上的两个订阅库）
+   ----------------------------------------------------------------------------
+   与档案页 .arc 同族：纸底 var(--p1)、墨字、朱红小标；宽度 960、上下 120/96。
+   六段：页头 → 数字带 4 格 → 两张库卡并排（≤900 单列）→ relationNote →
+   怎么用三步 → 常见问题（原生 <details> 折叠）→ 页底。
+   颜色只用现有语义变量（--k1..--k4 / --line / --red / --p0），不新增色值。
+   ========================================================================== */
+.kb {
+  min-height: 100vh;
+  background: var(--p1);
+}
+.kb__inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 120px var(--pad) 96px;
+}
+.kb__head {
+  margin-bottom: var(--sp-7);
+}
+.kb__eyebrow {
+  display: block;
+  margin-bottom: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.18em;
+  color: var(--red);
+}
+.kb__title {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--font-serif);
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--k1);
+}
+.kb__en {
+  display: block;
+  margin-bottom: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c2);
+  letter-spacing: 0.16em;
+  color: var(--k4);
+}
+.kb__lead {
+  max-width: 60ch;
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.7;
+  color: var(--k2);
+}
+
+/* ---- 数字带：4 格，顶上一道朱红线，格间细线 ---- */
+.kb__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 var(--sp-7);
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--red);
+  border-bottom: 1px solid var(--line);
+}
+.kb__stat {
+  padding: var(--sp-4) var(--sp-4) var(--sp-5) 0;
+}
+.kb__stat + .kb__stat {
+  padding-left: var(--sp-4);
+  border-left: 1px solid var(--line);
+}
+.kb__statnum {
+  font-family: var(--font-mono);
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--k1);
+}
+.kb__statnum small {
+  margin-left: 4px;
+  font-size: var(--fs-c1);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--k3);
+}
+.kb__statlabel {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-b2);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--k1);
+}
+.kb__statnote {
+  margin-top: 4px;
+  font-size: var(--fs-c1);
+  line-height: 1.6;
+  color: var(--k3);
+}
+
+/* ---- 库卡：纸色卡面。T25（12-27 老何）：ima 上只剩免费版对外 → 单库单卡，改为通栏一张；免费版自己走朱红顶线当主力卡 ---- */
+.kb__libs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gutter);
+  align-items: start;
+}
+.kb__lib {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  background: var(--p0);
+}
+.kb__lib--free {
+  border-top: 2px solid var(--red);
+}
+.kb__libtag {
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--k3);
+}
+.kb__lib--free .kb__libtag {
+  color: var(--red);
+}
+.kb__libtitle {
+  margin: var(--sp-3) 0 0;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--k1);
+}
+.kb__imana {
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.6;
+  color: var(--k4);
+}
+.kb__oneline {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-b1);
+  line-height: 1.7;
+  color: var(--k2);
+}
+.kb__price {
+  margin-top: var(--sp-4);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono);
+  /* 24px：30px 时「299 元 / 人 / 年」等宽占满一行，把后面的单位说明挤折成「365 / 天」 */
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--k1);
+}
+.kb__price small {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-c1);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--k3);
+}
+.kb__contents {
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.kb__content {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.kb__content:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.kb__clabel {
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--k1);
+}
+.kb__ctext {
+  margin-top: 4px;
+  font-size: var(--fs-b3);
+  line-height: 1.75;
+  color: var(--k3);
+}
+.kb__fit {
+  margin-top: var(--sp-4);
+  font-size: var(--fs-b2);
+  line-height: 1.7;
+  color: var(--k2);
+}
+.kb__notes {
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.kb__note {
+  position: relative;
+  padding-left: 14px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.65;
+  color: var(--k3);
+}
+.kb__note::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 9px;
+  width: 6px;
+  height: 1px;
+  background: var(--k4);
+}
+/* 库卡底部 CTA：有 joinHref 才出现（.btn 是站内唯一按钮规格，这里只管位置）；
+   链接为空 -> 不出按钮，改出这条等宽小字（在 ima 搜「…」），不像个能点的东西 */
+.kb__cta {
+  align-self: flex-start;
+  margin-top: var(--sp-5);
+}
+.kb__searchhint {
+  margin-top: auto;
+  padding-top: var(--sp-5);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.6;
+  color: var(--k3);
+}
+.kb__relation {
+  margin-top: var(--sp-5);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-b2);
+  line-height: 1.75;
+  color: var(--k3);
+}
+
+/* ---- 通用小节（怎么用 / 常见问题） ---- */
+.kb__sec {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-7);
+  border-top: 1px solid var(--line);
+}
+.kb__h2 {
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--k1);
+}
+
+/* ---- 怎么用：三步并排，编号走 CSS 计数器（DOM 里不落节点） ---- */
+.kb__steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: kbsteps;
+}
+.kb__step {
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--k1);
+  counter-increment: kbsteps;
+}
+.kb__step::before {
+  content: "0" counter(kbsteps);
+  display: block;
+  margin-bottom: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--red);
+}
+.kb__steptitle {
+  margin: 0 0 var(--sp-2);
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--k1);
+}
+.kb__steptext {
+  margin: 0;
+  font-size: var(--fs-b2);
+  line-height: 1.75;
+  color: var(--k2);
+}
+.kb__stepnote {
+  margin-top: var(--sp-5);
+  padding-left: var(--sp-4);
+  border-left: 2px solid var(--red);
+  font-family: var(--font-mono);
+  font-size: var(--fs-b3);
+  line-height: 1.7;
+  color: var(--k3);
+}
+
+/* ---- T26（12-27 老何）：钩子块 —— 想了解自己的知识库怎么搭 → 来老何的线下训练营 ---- */
+.kb__hook .kb__h2 {
+  margin-bottom: var(--sp-3);
+}
+.kb__hooktext {
+  max-width: 62ch;
+  font-size: var(--fs-b1);
+  line-height: 1.75;
+  color: var(--k2);
+}
+.kb__hookbtn {
+  margin-top: var(--sp-5);
+}
+
+/* ---- 常见问题：原生 <details> 默认折叠，不写 JS ---- */
+.kb__faq {
+  border-top: 1px solid var(--k1);
+}
+.kb__faqitem {
+  border-bottom: 1px solid var(--line);
+}
+.kb__q {
+  position: relative;
+  display: block;
+  padding: var(--sp-4) 44px var(--sp-4) 0;
+  font-size: var(--fs-h4);
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--k1);
+  cursor: pointer;
+  list-style: none;
+}
+.kb__q::-webkit-details-marker {
+  display: none;
+}
+.kb__q::after {
+  content: "+";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--red);
+}
+.kb__faqitem[open] .kb__q::after {
+  content: "−";
+}
+.kb__q:hover {
+  color: var(--red-deep);
+}
+.kb__q:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+.kb__a {
+  margin: 0;
+  padding: 0 var(--sp-6) var(--sp-5) 0;
+  font-size: var(--fs-b1);
+  line-height: 1.85;
+  color: var(--k2);
+}
+
+/* ---- 页底 ---- */
+.kb__footer {
+  margin-top: var(--sp-7);
+  padding: var(--sp-7) 0 var(--sp-5);
+  border-top: 1px solid var(--line);
+}
+.kb__footline {
+  margin: 0 0 var(--sp-5);
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1.3;
+  color: var(--k1);
+}
+.kb__footcta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-b2);
+  font-weight: 700;
+  color: var(--k3);
+}
+.kb__back {
+  margin: var(--sp-6) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+}
+
+/* ---- 中窄屏（≤900）：数字带 2×2，库卡与三步都改单列 ---- */
+@media (max-width: 900px) {
+  .kb__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kb__stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .kb__stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .kb__libs {
+    grid-template-columns: 1fr;
+  }
+  .kb__steps {
+    grid-template-columns: 1fr;
+    gap: var(--sp-5);
+  }
+}
+
+/* ---- 手机（≤760，跟子页/目录页同一档）：内边距收，标题降一档 ---- */
+@media (max-width: 760px) {
+  .kb__inner {
+    padding-top: 88px;
+    padding-bottom: 64px;
+  }
+  .kb__title {
+    font-size: 34px;
+  }
+  .kb__lead {
+    font-size: 17px;
+  }
+  .kb__libtitle {
+    font-size: 26px;
+  }
+  .kb__h2 {
+    font-size: 26px;
+  }
+  .kb__a {
+    padding-right: 0;
+  }
+  .kb__footline {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 600px) {
+  .kb__statnum {
+    font-size: 26px;
+  }
+  .kb__stat {
+    padding-right: var(--sp-3);
+  }
+  .kb__lib {
+    padding: var(--sp-4);
+  }
+  .kb__q {
+    padding-right: 36px;
+    font-size: 18px;
+  }
+  .kb__searchhint {
+    padding-top: var(--sp-4);
+  }
+}
+
+/* ============================================================================
+   档案页（/laohe-jiaju/ · /shiyantian/ · /xunlianying/）+ 图位占位框
+   ----------------------------------------------------------------------------
+   2026-12-21 三独立页改版（原 /wheels/* 撤，301 到这三页）。
+   版式目标：一眼看出是「一个对象的档案」—— 页头 → 数字带 → 图区 → 编号节
+   （01 / 02 / 03… 走 CSS 计数器）→ 收尾 CTA。宽度 920 / 120 · pad · 96，与 .kb 同族。
+   颜色只用既有语义变量（纸 / 墨 / 灰 / 朱红），不引新色。
+   ========================================================================== */
+
+/* ---- 图位占位框（Shot.tsx：src 为空时渲染）----
+   不是 <img>、不是灰块：纸色底 + 1px 墨线 + 极淡斜纹（只是质感）+ 四角定位角标 +
+   左上角等宽 label + 右下角等宽 ratio；整块 aria-hidden，不写「待补」这类字。 */
+.ph {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 1px solid var(--k1);
+  background-color: var(--p0);
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 9px,
+    var(--line-2) 9px 10px
+  );
+  overflow: hidden;
+}
+.ph::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--k3), var(--k3)), linear-gradient(var(--k3), var(--k3)),
+    linear-gradient(var(--k3), var(--k3)), linear-gradient(var(--k3), var(--k3)),
+    linear-gradient(var(--k3), var(--k3)), linear-gradient(var(--k3), var(--k3)),
+    linear-gradient(var(--k3), var(--k3)), linear-gradient(var(--k3), var(--k3));
+  background-position:
+    left top, left top,
+    right top, right top,
+    left bottom, left bottom,
+    right bottom, right bottom;
+  background-size:
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px,
+    10px 1px, 1px 10px;
+  background-repeat: no-repeat;
+}
+.ph__label {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  color: var(--k2);
+}
+.ph__ratio {
+  position: absolute;
+  right: 14px;
+  bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  color: var(--k3);
+}
+/* 首页节点卡缩略版（112px 宽）：只留 ratio 小字，框线放轻 */
+.ph--compact {
+  border-color: var(--line);
+}
+.ph--compact .ph__ratio {
+  right: 6px;
+  bottom: 5px;
+  font-size: var(--fs-c2);
+}
+
+/* 有图分支：figure + img（object-fit: cover，比例同占位框） */
+.shot {
+  margin: 0;
+}
+.shot__frame {
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--p1);
+}
+.shot__frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.shot__cap {
+  margin-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.5;
+  color: var(--k3);
+}
+
+/* ---- 页头 ---- */
+.arc {
+  min-height: 100vh;
+  background: var(--p1);
+}
+.arc__inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 120px var(--pad) 96px;
+  counter-reset: arcsec;
+}
+.arc__top {
+  margin-bottom: var(--sp-7);
+}
+.arc__back {
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  letter-spacing: 0.08em;
+  color: var(--k3);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.arc__back:hover {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+.arc__eyebrow {
+  display: block;
+  margin-bottom: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.9;
+  letter-spacing: 0.18em;
+  color: var(--red);
+}
+.arc__title {
+  margin: 0 0 var(--sp-3);
+  font-family: var(--font-serif);
+  font-size: 48px;
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--k1);
+}
+.arc__en {
+  display: block;
+  margin-bottom: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  letter-spacing: 0.16em;
+  color: var(--k4);
+}
+.arc__lead {
+  max-width: 34em;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.7;
+  color: var(--k2);
+}
+/* 状态小标签：红框 + 深红字（红字直接压在纸色上对比度不够，文字用 --red-deep） */
+.arc__statusrow {
+  margin: var(--sp-4) 0 0;
+}
+.arc__status {
+  display: inline-block;
+  padding: 3px 10px;
+  border: 1px solid var(--red);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.14em;
+  color: var(--red-deep);
+  white-space: nowrap;
+}
+
+/* ---- 数字带：4 格，上下通栏横线，格间 1px 细线 ---- */
+.arc__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: var(--sp-7) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 2px solid var(--k1);
+  border-bottom: 1px solid var(--line);
+}
+.arc__stat {
+  min-width: 0;
+  padding: var(--sp-4) var(--sp-4) var(--sp-5) 0;
+}
+.arc__stat + .arc__stat {
+  padding-left: var(--sp-4);
+  border-left: 1px solid var(--line);
+}
+.arc__statval {
+  font-family: var(--font-mono);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--k1);
+}
+.arc__statval small {
+  margin-left: 4px;
+  font-size: var(--fs-c1);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--k3);
+}
+/* 长值降档：5 字降一档、7 字以上再降一档（"2026.02.04" 10 个等宽字符也能放下），
+   padding-top 补回和 34px 那档的基线落差，四格 label 行仍对齐 */
+.arc__statval--mid {
+  font-size: 26px;
+  padding-top: 5px;
+}
+.arc__statval--long {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: 0;
+  padding-top: 10px;
+}
+.arc__statlabel {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-b2);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--k1);
+}
+.arc__statnote {
+  margin-top: 4px;
+  font-size: var(--fs-c1);
+  line-height: 1.6;
+  color: var(--k3);
+}
+
+/* ---- 编号节：01 / 02 / 03… 自动编号（CSS 计数器，aria-hidden） + 细分隔线 ---- */
+.arc__sec {
+  counter-increment: arcsec;
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-7);
+  border-top: 1px solid var(--line);
+  scroll-margin-top: var(--sp-5);
+}
+.arc__h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--k1);
+}
+.arc__num {
+  flex: 0 0 auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--red);
+}
+.arc__num::before {
+  content: counter(arcsec, decimal-leading-zero);
+}
+.arc__secdesc {
+  max-width: 40em;
+  margin: 0 0 var(--sp-4);
+  font-size: var(--fs-b2);
+  line-height: 1.75;
+  color: var(--k3);
+}
+
+/* ---- 图区：按张数定列（4 / 3 / 2 列），≤760 双列或单列 ---- */
+.arc__shots {
+  display: grid;
+  gap: var(--gutter);
+  margin-top: var(--sp-4);
+  align-items: start;
+}
+.arc__shots--4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.arc__shots--3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.arc__shots--2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.arc__shot {
+  min-width: 0;
+}
+
+/* ---- 时间线（原 .wp__timeline / .wptl 搬过来改名）：date 左 120px 等宽灰，右侧 title + desc ---- */
+.stl {
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.stl__item {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  column-gap: var(--sp-4);
+  align-items: start;
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+.stl__date {
+  padding-top: 3px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+  color: var(--k3);
+}
+.stl__main {
+  min-width: 0;
+}
+.stl__title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.4;
+  color: var(--k1);
+}
+.stl__desc {
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--k2);
+}
+
+/* ---- 定位与正文段：role 等宽小字 → body（34em，行高 1.9）→ chips ---- */
+.arc__intro {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-6);
+  border-top: 1px solid var(--line);
+}
+/* T33：介绍块被 ArcSection 包住时（01 这个账号是什么），section 自己已有顶线，这里不再叠一条 */
+.arc__intro--inset {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.arc__role {
+  max-width: 42em;
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-b2);
+  line-height: 1.75;
+  color: var(--k3);
+}
+.arc__body {
+  max-width: 34em;
+}
+.arc__p {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--k2);
+}
+.arc__p:last-child {
+  margin-bottom: 0;
+}
+.arc__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.arc__chip {
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  color: var(--k3);
+}
+
+/* ---- 内容方向：带「→」的清单 ---- */
+.arc__focus {
+  max-width: 40em;
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.arc__focus li {
+  position: relative;
+  padding-left: 26px;
+  margin-bottom: var(--sp-3);
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--k2);
+}
+.arc__focus li:last-child {
+  margin-bottom: 0;
+}
+.arc__focus li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-b3);
+  line-height: 1.95;
+  color: var(--red);
+}
+/* ---- T37（12-27 老何）：过程块底部两个跳转入口（9 个 skills / 家装知识库） ---- */
+.arc__focuslinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3) var(--sp-6);
+  margin: var(--sp-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.arc__focuslink {
+  display: inline-block;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--k1);
+  font-size: var(--fs-b2);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--k1);
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+.arc__focuslink:hover {
+  color: var(--red-deep);
+  border-color: var(--red-deep);
+}
+/* ---- T37：训练营钩子 —— 纸面一块细框（红顶线 + 一行问句 + 说明 + 按钮） ---- */
+.arc__hook {
+  max-width: 44em;
+  margin: var(--sp-7) 0 0;
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--red);
+  background: var(--p0);
+}
+.arc__hookline {
+  margin: 0 0 var(--sp-2);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.35;
+  color: var(--k1);
+}
+.arc__hooktext {
+  max-width: 62ch;
+  margin: 0;
+  font-size: var(--fs-b2);
+  line-height: 1.75;
+  color: var(--k2);
+}
+.arc__hookbtn {
+  margin-top: var(--sp-5);
+}
+
+/* ---- 相关作品：整行可点 ---- */
+.arcworks {
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.arcworks__item {
+  border-top: 1px solid var(--line);
+}
+.arcworks__item:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.arcworks__link {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px var(--sp-5);
+  padding: var(--sp-5) 0;
+  text-decoration: none;
+}
+.arcworks__title {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--k1);
+}
+.arcworks__go {
+  grid-column: 2;
+  grid-row: 1;
+  font-family: var(--font-mono);
+  font-size: var(--fs-b3);
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--k1);
+  white-space: nowrap;
+}
+.arcworks__sum {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: var(--fs-b2);
+  line-height: 1.65;
+  color: var(--k3);
+}
+.arcworks__link:hover .arcworks__title,
+.arcworks__link:hover .arcworks__go {
+  color: var(--red);
+}
+
+/* ---- 在更的内容（实验田）：复用 .row，外面只加一节间距 ---- */
+.arc__rows {
+  margin-top: var(--sp-4);
+}
+.arc__empty {
+  margin-top: var(--sp-4);
+  padding: var(--sp-4) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--k3);
+}
+
+/* ---- 对应产品 / 对应训练营：一条通栏细框条（不是大卡），href 有值整条可点 ---- */
+.arcnext {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4) var(--sp-6);
+  margin-top: var(--sp-7);
+  padding: var(--sp-4) var(--sp-5);
+  border: 1px solid var(--k1);
+  background: var(--p0);
+  text-decoration: none;
+}
+.arcnext--link {
+  transition: border-color 0.15s ease;
+}
+.arcnext--link:hover {
+  border-color: var(--red);
+}
+.arcnext__main {
+  min-width: 0;
+}
+.arcnext__kind {
+  display: inline-block;
+  margin-right: var(--sp-3);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--red);
+}
+.arcnext__name {
+  display: inline;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--k1);
+}
+.arcnext__text {
+  margin: 4px 0 0;
+  font-size: var(--fs-b2);
+  line-height: 1.7;
+  color: var(--k3);
+}
+.arcnext__side {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  text-align: right;
+}
+.arcnext__status {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  color: var(--k3);
+  white-space: nowrap;
+}
+.arcnext__link {
+  font-family: var(--font-mono);
+  font-size: var(--fs-b2);
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--k1);
+  border-bottom: 1px solid var(--k1);
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+.arcnext--link:hover .arcnext__link {
+  color: var(--red-deep);
+  border-color: var(--red-deep);
+}
+.arcnext__lbl {
+  font-family: var(--font-mono);
+  font-size: var(--fs-b2);
+  line-height: 1.5;
+  color: var(--k3);
+  white-space: nowrap;
+}
+
+/* ---- 关注条：有 href 是链接；没 href 出 searchNote 纯文字等宽小字（.wp__searchnote 同款） ---- */
+.arc__followrow {
+  margin-top: var(--sp-5);
+}
+.arc__followlink {
+  font-family: var(--font-mono);
+  font-size: var(--fs-b2);
+  font-weight: 700;
+  color: var(--k1);
+  text-decoration: none;
+  border-bottom: 1px solid var(--k1);
+  padding-bottom: 2px;
+}
+.arc__followlink:hover {
+  color: var(--red-deep);
+  border-color: var(--red-deep);
+}
+.arc__follownote {
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.6;
+  color: var(--k3);
+}
+
+/* ---- 训练营信息表：dl 两列（label 等宽小字左 120px / value 右） ---- */
+.arcfacts {
+  margin: var(--sp-7) 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.arcfacts__row {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  column-gap: var(--sp-4);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--line-2);
+}
+.arcfacts__label {
+  padding-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.7;
+  letter-spacing: 0.04em;
+  color: var(--k3);
+}
+.arcfacts__value {
+  margin: 0;
+  font-size: var(--fs-b1);
+  line-height: 1.7;
+  color: var(--k1);
+}
+
+/* ---- 训练营课程卡：桌面 3 列卡（T24 三门），≤900 单列。 ---- */
+.arccourses {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gutter);
+  margin-top: var(--sp-4);
+  /* T26（12-27 老何）：三张卡等高，下面（facts + status）对齐，不许有一张长出来 */
+  align-items: stretch;
+}
+.arccourse {
+  min-width: 0;
+  padding: var(--sp-5);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--k1);
+  background: var(--p0);
+}
+/* T24：卡片带图（课程名片海报，3:4）—— 图在卡内顶部满宽，正文在下面。
+   3:4 原图不裁切（object-fit: contain 之外不做二次裁），竖版海报整张都在。
+   img 缺省时这些类不出现，卡片退回纯文字。 */
+.arccourse--shot {
+  display: flex;
+  flex-direction: column;
+}
+.arccourse__shot {
+  margin: 0 0 var(--sp-4);
+  border: 1px solid var(--line);
+  background: var(--p1);
+  overflow: hidden;
+}
+.arccourse__shot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  object-position: top center;
+}
+.arccourse__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.arccourse__en {
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.14em;
+  color: var(--red);
+}
+.arccourse__name {
+  margin: var(--sp-2) 0 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: var(--k1);
+}
+.arccourse__desc {
+  margin-top: var(--sp-3);
+  font-size: var(--fs-b3);
+  line-height: 1.8;
+  color: var(--k2);
+}
+.arccourse__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  /* T26：margin-top:auto → facts 贴到卡底，三张卡（desc 长短不一）下面一样齐 */
+  margin: auto 0 0;
+  padding: var(--sp-4) 0 0;
+  list-style: none;
+}
+.arccourse__facts li {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.5;
+  color: var(--k2);
+}
+.arccourse__status {
+  margin-top: var(--sp-4);
+  font-family: var(--font-mono);
+  font-size: var(--fs-c1);
+  line-height: 1.6;
+  color: var(--k3);
+}
+
+/* ---- 训练营正文（Prose 复用）：接在 courses 之后，保留 5 个 h2 的排版 ---- */
+.arc__prose {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-7);
+  border-top: 1px solid var(--line);
+}
+
+/* ---- 收尾 CTA：与 .kb__footer 同一套视觉（h2 + body + btn + tlink） ---- */
+.arc__cta {
+  margin-top: var(--sp-7);
+  padding-top: var(--sp-7);
+  border-top: 1px solid var(--line);
+}
+.arc__ctah2 {
+  margin: 0 0 var(--sp-4);
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--k1);
+}
+.arc__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-5);
+  margin-top: var(--sp-5);
+}
+
+/* ---- 中窄屏（≤900）：数字带 2×2，课程卡单列，4 图改 2 列 ---- */
+@media (max-width: 900px) {
+  .arc__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arc__stat:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .arc__stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .arccourses {
+    grid-template-columns: 1fr;
+  }
+  .arc__shots--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---- 手机（≤760）：内边距收、字号降档；时间线单列；next 条堆叠 ---- */
+@media (max-width: 760px) {
+  .arc__inner {
+    padding-top: 88px;
+    padding-bottom: 64px;
+  }
+  .arc__title {
+    font-size: 34px;
+  }
+  .arc__lead {
+    font-size: 18px;
+  }
+  .arc__h2,
+  .arc__ctah2 {
+    font-size: 26px;
+  }
+  /* 3 张图在手机上单列（2 列会剩一个孤儿）；2 / 4 张走 2 列，竖图不至于过大 */
+  .arc__shots--3 {
+    grid-template-columns: 1fr;
+  }
+  .arc__shots--2,
+  .arc__shots--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-4);
+  }
+  .stl__item {
+    grid-template-columns: 1fr;
+    row-gap: 4px;
+  }
+  .stl__date {
+    padding-top: 0;
+  }
+  .arcnext {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-3);
+  }
+  .arcnext__side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    text-align: left;
+  }
+  .arcfacts__row {
+    grid-template-columns: 96px minmax(0, 1fr);
+    column-gap: var(--sp-3);
+  }
+}
+
+/* ---- ≤600：数字与图框角标再收一档，作品行改块级 ---- */
+@media (max-width: 600px) {
+  .arc__statval {
+    font-size: 28px;
+  }
+  .arc__statval--mid {
+    font-size: 22px;
+    padding-top: 3px;
+  }
+  .arc__statval--long {
+    font-size: 17px;
+    padding-top: 8px;
+  }
+  .arc__stat {
+    padding-right: var(--sp-3);
+  }
+  .arccourse {
+    padding: var(--sp-4);
+  }
+  .arccourse__name {
+    font-size: 24px;
+  }
+  .arcworks__link {
+    display: block;
+    padding: var(--sp-4) 0;
+  }
+  .arcworks__title,
+  .arcworks__sum {
+    display: block;
+  }
+  .arcworks__go {
+    display: inline-block;
+    margin-top: var(--sp-2);
+  }
+  .arcworks__sum {
+    margin-top: 6px;
+  }
+  .arcnext {
+    padding: var(--sp-4);
+  }
+  .ph__label {
+    left: 10px;
+    top: 8px;
+  }
+  .ph__ratio {
+    right: 10px;
+    bottom: 8px;
   }
 }

@@ -44,37 +44,42 @@ export function DetailShell({
 }) {
   return (
     <main className="detail">
-      <div className="detail__inner">
-        <div className="detail__top">
-          <Link href={backHref} className="detail__back">
-            ← {backLabel}
-          </Link>
-          {tag ? <span className="detail__tag">{tag}</span> : null}
+      {/* 页头暗带（方案 B：只有页头是炉黑，正文仍是纸面） */}
+      <header className="band skin-kiln tex-grain tex-scan">
+        <div className="band__in detail__band">
+          <div className="detail__top">
+            <Link href={backHref} className="detail__back">
+              ← {backLabel}
+            </Link>
+            {tag ? <span className="detail__tag">{tag}</span> : null}
+          </div>
+
+          <h1 className="detail__title">{title}</h1>
+          {summary ? <p className="detail__lead">{summary}</p> : null}
+
+          {meta && meta.length ? (
+            <dl className="detail__meta">
+              {meta.map((item) => (
+                <div key={item.label} className="detail__meta-row">
+                  <dt>{item.label}</dt>
+                  <dd>{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
         </div>
+      </header>
 
-        <h1 className="detail__title">{title}</h1>
-        {summary ? <p className="detail__lead">{summary}</p> : null}
-
-        {meta && meta.length ? (
-          <dl className="detail__meta">
-            {meta.map((item) => (
-              <div key={item.label} className="detail__meta-row">
-                <dt>{item.label}</dt>
-                <dd>{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-
+      <div className="detail__inner">
         {cover ? (
-          <figure className="detail__cover">
+          <figure className="detail__cover rv">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={cover} alt={title} loading="eager" />
           </figure>
         ) : null}
 
         {videoFile ? (
-          <figure className="detail__video">
+          <figure className="detail__video rv">
             <video controls preload="metadata" src={videoFile} playsInline>
               你的浏览器不支持 video 标签，可以直接
               <a href={videoFile}>下载这段视频</a>。
@@ -84,7 +89,7 @@ export function DetailShell({
         ) : null}
 
         {!videoFile && videoUrl ? (
-          <p className="detail__video-link">
+          <p className="detail__video-link rv">
             <a href={videoUrl} target="_blank" rel="noopener noreferrer">
               在平台上观看这段视频 →
             </a>
@@ -94,9 +99,9 @@ export function DetailShell({
 
         <Prose body={body} />
 
-        {footer ? <div className="detail__foot">{footer}</div> : null}
+        {footer ? <div className="detail__foot rv">{footer}</div> : null}
 
-        <p className="detail__end">
+        <p className="detail__end rv">
           <Link href={backHref} className="tlink">
             ← 回到{backLabel}
           </Link>

@@ -14,25 +14,31 @@
 site:
   brand: "老何"
   brandMark: "OPC"
+  # T12：导航从 6 项减为 4 项（站主 2026-12 定），名字与落点屏标题一一对齐：
+  # 家装双轮 / AI新媒体双轮 / 开源内容 / 更多交付 = 屏 3 / 屏 4 / 屏 5 / 屏 6 的锚点。
+  # 仍沿用「首页内滚动」（T11）：点导航不跳走；/tools/ 等归档页的入口在各屏的「了解更多」按钮里。
+  #（T15：/works/ 列表页已撤 —— 屏 2 的「看全部作品 →」去掉，作品只留账号体系一条，入口在家装双轮子页）
+  # 屏 2（#arch）与屏 7（#about）不再有导航项 —— 首屏「看双轮 →」→ #arch 是屏 2 的唯一入口。
+  # T30（12-27 老何）：屏 7 的「关于老何 →」/about/ 入口已删（/about/ 页一起撤）。
   nav:
-    - label: "作品"
-      href: "/works/"
-    - label: "文章"
-      href: "/articles/"
-    - label: "工具"
-      href: "/tools/"
-    - label: "合作"
-      href: "/cooperation/"
-    - label: "关于"
-      href: "/about/"
+    - label: "家装双轮"
+      href: "/#house-wheel"   # 屏 3 家装双轮
+    - label: "AI新媒体双轮"
+      href: "/#ai-wheel"      # 屏 4 AI 新媒体双轮（含「最近在更」）
+    - label: "开源内容"
+      href: "/#tools"         # 屏 5 开源的其他产物（含知识库卡）
+    - label: "更多交付"
+      href: "/#services"      # 屏 6 我的其他交付
 
 # ---------- 屏 1 · 首屏 ----------
 hero:
   identity:
     name: "老何"
+    # 头像照片（2026-12-21 换真人照，留空则退回「何」字墨块）
+    photo: "/uploads/laohe-avatar.jpg"
     lines:
-      - "广西 · 一个人开公司"
-      - "四条业务线，十个部门"
+      - "文艺病痊愈患者 · 什么都懂但不精通的文科生"
+      - "两套自媒体+产品的双轮驱动（打造中）"
   # 竖排大字。一个数组元素 = 一列，从右往左读。
   headline:
     columns:
@@ -43,216 +49,275 @@ hero:
   subhead: "一个人+AI的公司"
   facts:
     - text: "1 个 家装类泛科普自媒体账号，2026 年起号，全网粉丝 5 万+，月入 5 万。"
-    - text: "N 个 智能体 skills，涵盖新媒体、职场、个人管理等领域。"
-    - text: "2 套 线下工作坊课件（待开），WorkBuddy 小白上手指南 + 素人 IP 课。"
+    - text: "X 篇 文章/视频。持续更新，新媒体 + AI 实践过程中的心法和经验。"
+    - text: "1 个 线上家装类产品（开发中），与家装自媒体形成自媒体 + 产品双轮驱动。"
+    - text: "9 个 智能体 skills，涵盖新媒体、职场、个人管理等领域。"
+    - text: "3 个 线下训练营，AI+新媒体 7 天、AI+生产力 2 天、OPC 一个人的公司 3 天。"
   primaryCta:
-    label: "加微信，领工具包"
+    label: "加微信聊聊"
     href: "#wechat"
   secondaryCta:
-    label: "先免费读 →"
+    label: "更多有用免费资料 →"
     href: "/articles/"
   seal:
     # 留空 = 不显示印面（2026-12-21 老何去掉「老何」二字）
     mark: ""
     lines:
       - "有意思、有意义、有可能"
+  # T34（12-27 老何）：标题与下面那行小字都换掉（* * 是数字强调标记，只改字不动标记）
   archBar:
-    title: "*10* 个部门，*1* 个人，*9* 个 AI 在值班"
-    note: "2026-11 现状"
+    title: "*2* 套双轮驱动，*4* 个轮子，*1* 个人+AI 在转"
+    note: "2026-12 现状"
     link:
-      label: "看架构 →"
+      label: "看双轮 →"
       href: "#arch"
-    departments: "行政 · 财务 · 法务 · 招聘 · 内容 · 培训 · 交付 · 咨询 · 技术 · 设计"
-    aside: "人事部没撤，改了名 —— 招的不是人，是模型"
-    footnote: "四个数字都有出处和截止日，没有出处的数字，我不写。"
+    line: "家居雷达+家装魔方 / AI 内容实验田+线下训练营"
+    aside: "自媒体负责获客，产品负责交付"
+    footnote: "两套都在打造中，没有一套画成已经跑通。"
 
-# ---------- 屏 2 · OPC 架构 ----------
+# ---------- 屏 2 · 两套双轮驱动 ----------
+# 2026-12-21 老何：不要「十块牌子」部门图了，改成两套「自媒体 × 产品」的双轮。
+# 每套画一个环形图：左节点 = 自媒体，右节点 = 产品 / 跟学；
+# 上弧 自媒体 → 产品（导流获客），下弧 产品 → 自媒体（内容供给）。
+# 两套都还在打造中，卡右上角的 status 标签如实写着，别画成已经跑通。
 arch:
   id: "arch"
-  title: "一个公司该有十块牌子，我一个人挂"
+  title: "一个人，两套双轮驱动"
   desc:
-    - "左边是常规公司要招的人。右边是同一套牌子挂在我墙上，每一块后面写着谁在干。"
-    - "我的名字只出现在三处：总经理、招聘部，和每一道按手印的工序。"
-  groups:
-    - label: "决策"
-      rows:
-        - left:
-            - name: "总经理"
-              strong: true
-          right:
-            - name: "总经理 —— 我"
-              who: "定方向、签字、对结果负责。这一格没人替得掉。"
-              # me: true = 这一格写着老何 → 渲染成红竖条 + 深红牌名。
-              # 全屏只有两格（总经理、招聘部），语义是「我的名字在这儿」。
-              me: true
-              variant: "biz"
-    - label: "职能"
-      rows:
-        - left:
-            - name: "行政部"
-            - name: "财务部"
-          right:
-            - name: "行政部"
-              who: "**AI** 排日程、起合同、整资料　·　我签字"
-            - name: "财务部"
-              who: "**AI** 记账、出表　·　代账公司报税"
-        - left:
-            - name: "法务部"
-            - name: "人事部"
-          right:
-            - name: "法务部"
-              who: "**AI** 起草、查条款　·　律师按次"
-            - name: "招聘部（原人事部）"
-              who: "招的不是人，是模型。名单在下面。"
-              me: true
-              variant: "hr"
-    - label: "业务"
-      rows:
-        - left:
-            - name: "内容部"
-            - name: "培训部"
-          right:
-            - name: "内容部"
-              who: "AI ＋ 家居新媒体<br>我拍我剪　·　**AI** 选题、写稿、字幕"
-              variant: "biz"
-            - name: "培训部"
-              who: "AI ＋ 培训<br>我讲　·　**AI** 课件、讲义、逐字稿"
-              variant: "biz"
-        - left:
-            - name: "交付部"
-            - name: "咨询部"
-          right:
-            - name: "交付部"
-              who: "IP 线下陪跑<br>我上门　·　**AI** 排计划、跟进度"
-              variant: "biz"
-            - name: "咨询部"
-              who: "品牌营销咨询<br>我谈　·　**AI** 调研、出方案"
-              variant: "biz"
-    - label: "支持"
-      rows:
-        - left:
-            - name: "技术部"
-            - name: "设计部"
-          right:
-            - name: "技术部"
-              who: "**AI** 写代码 —— 这个站就是它写的"
-            - name: "设计部"
-              who: "**AI** 出图、排版、封面"
-  staff:
-    title: "员工名单 —— 在编 15 个模型，分五个岗，全部不发工资"
-    note: "按岗位排，不按名气排"
-    columns:
-      - key: "推理 · 写稿岗"
-        members: ["DeepSeek", "Claude", "GPT"]
-      - key: "出图岗"
-        members: ["即梦", "Midjourney", "GPT-4o"]
-      - key: "视频岗"
-        members: ["可灵", "Sora", "剪映 AI"]
-      - key: "配音 · 转写岗"
-        members: ["豆包", "ElevenLabs", "通义听悟"]
-      - key: "代码岗"
-        members: ["Claude Code", "Cursor", "WorkBuddy"]
+    - "自媒体给产品导流获客，产品不断迭代给自媒体产生内容供给。"
+    - "一轮只转一时，两轮方能自持。"
+  status: "打造中"
+  wheels:
+    - no: "01"
+      title: "家装双轮"
+      en: "MEDIA × PRODUCT"
+      media:
+        kind: "自媒体"
+        name: "老何的<br>家居雷达"
+      product:
+        kind: "线上产品"
+        name: "老何家装魔方"
+      forward: "导流 →"
+      backward: "← 内容供给"
+      caption: "家居雷达向家装魔方导流获客；<br>家装魔方不断迭代，给家居雷达产生内容供给。"
+    - no: "02"
+      title: "AI新媒体双轮"
+      en: "MEDIA × TRAINING"
+      media:
+        kind: "自媒体"
+        name: "老何的<br>AI内容实验田"
+      product:
+        kind: "跟学"
+        name: "线下训练营"
+      forward: "导流 →"
+      backward: "← 内容供给"
+      caption: "AI 内容实验田向线下训练营导流获客；<br>线下训练营不断迭代，给实验田产生内容供给。"
+  # 底部金句：*文字* 会渲染成红色强调
+  quote: "内容解决*「被看见」*，产品解决*「被需要」*。"
+  # T15（2026-12-24）：原 T11 的 moreLabel「看全部作品 →」/ moreHref "/works/" 两行撤掉
+  #（按钮已从 ArchScreen 删除，/works/ 列表页撤，301 到 /laohe-jiaju/）
 
-# ---------- 屏 3 · 工具 ----------
+# ---------- 屏 3 · 家装双轮 ----------
+# 文案见 docs/wheels-copy-v2.md §A.1（原文照抄，不要在这里改字）。
+# linkHref 为空 = 整条链接不渲染（不渲染成一个点不动的「关注」）。
+houseWheel:
+  id: "house-wheel"
+  title: "家装双轮"
+  # 两行英文小标（装饰，非正文）；现行写法规格见 ScreenCap.en
+  en: "WHEEL 01\nMEDIA × PRODUCT"
+  desc:
+    # T34（12-27 老何）：两行照原文换
+    - "「老何的家居雷达」是家装泛科普 IP，2026 年起号，全网 5 万+ 粉丝。"
+    - "「老何家装魔方」是家装 IP 对应的线上产品，开发中。"
+  status: "打造中"
+  media:
+    kind: "自媒体"
+    name: "老何的家居雷达"
+    desc: "只讲家装里能被验证的部分：这一步该看什么，那一项为什么贵。"
+    facts:
+      - "5 万+ 粉丝"
+      - "4 个平台"
+      - "月入 5 万"
+    # T24：原来放的是抖音主页截图，112px 缩略位上看不出是什么 → 换成爆款封面。
+    # T25（12-27 老何）：爆款封面 / 课程名片 / 概念图 三种风格放一起不统一 → 首页 4 张节点卡
+    # 统一成同一套 riso 半调插画（题图：老何出镜 + 墨黑线稿 + 朱红单色，无文字）。
+    # 这条=「自媒体轮」：老何架着手机支架出镜口播，周围是家装避坑图标。
+    shot: "/uploads/jiaju-ai.jpg"
+    # T31（12-27 老何）：这张卡要能点进去看这个 IP 的档案页 → /laohe-jiaju/
+    linkLabel: "看家居雷达档案 →"
+    linkHref: "/laohe-jiaju/"
+    searchNote: "在抖音、小红书、视频号、B站 搜「老何的家居雷达」"
+  product:
+    kind: "线上产品"
+    name: "老何家装魔方"
+    desc: "把你喜欢的风格，搬进你自己的家。开发中。"
+    facts:
+      - "开发中"
+    # T25：同批 riso 插画重画（原来是淡色技术线稿，小尺寸下发灰、跟另外三张不成套）
+    shot: "/uploads/mozhu-ai.jpg"
+    # 开发中：不给入口（linkLabel 空 → 整条不渲染）
+    linkLabel: ""
+    linkHref: ""
+  # T31（12-27 老何）：本屏底部「看家居雷达档案 →」去掉 —— 节点卡里已有同一条入口，不留重复
+  moreLabel: ""
+  moreHref: ""
+  # T16（2026-12-24 站主）：起号方法论两篇（行数据＝content/articles/ 里 category=方法论 的
+  # 两条，页面按 category 分流后传进来），放在本屏最底部；这两行是链接，点进去直接是
+  # 文章详情（三级页面）。label＝小标签；rowGo＝行尾「读 →」（空则不渲染）。
+  methods:
+    label: "起号方法论"
+    rowGo: "读 →"
+
+# ---------- 屏 4 · AI新媒体双轮（含原「最近在更的文/视频」，原 feed 屏撤） ----------
+# 文案见 docs/wheels-copy-v2.md §A.2。
+# updates 的行数据仍由 content/articles/ 自动读；T16 起方法论两篇归屏 3（houseWheel.methods），
+# 这里只留非方法论（观点类）的行 —— 仍不是链接（T10 两级规则），这里只放标签。
+aiWheel:
+  id: "ai-wheel"
+  title: "AI新媒体双轮"
+  en: "WHEEL 02\nMEDIA × TRAINING"
+  desc:
+    # T34（12-27 老何）：两行照原文换
+    - "「老何的AI内容实验田」是AI+新媒体的IP，涵盖文章和视频。"
+    - "「线下训练营」是AI+新媒体IP对应的产品，三个：AI+新媒体、AI+生产力、OPC。"
+  status: "打造中"
+  media:
+    kind: "自媒体"
+    name: "老何的AI内容实验田"
+    desc: "公众号写文章，视频号、抖音、B站发视频。方法、复盘，以及还在试的东西。"
+    facts:
+      - "4 个平台"
+      - "文 + 视频"
+      - "持续更新"
+    # T24：原视频号主页截图在缩略位上看不出是什么 → 换成生成的角色插画（一个人 + 一堆 AI 助手）
+    shot: "/uploads/shiyantian-ai.jpg"
+    # T31（12-27 老何）：这张卡要能点进去看这个 IP 的档案页 → /shiyantian/
+    linkLabel: "看 AI 内容实验田 →"
+    linkHref: "/shiyantian/"
+  product:
+    kind: "跟学"
+    name: "线下训练营"
+    desc: "线下跟学，三门：AI+新媒体（7 天 · 42 课时）、AI+生产力（2 天 · 12 课时）、OPC 一个人的公司（3 天 · 21 课时）。由禾集AIGC 开班，课程开发+主讲老何。"
+    facts:
+      - "3 门训练营"
+      - "7 · 2 · 3 天"
+      - "共 75 课时"
+    # T25：同批 riso 插画（老何站在白板前讲课、四个学员）。课程名片海报仍用在 /xunlianying/ 三张课卡。
+    shot: "/uploads/xunlianying-ai.jpg"
+    linkLabel: "看三门训练营 →"
+    linkHref: "/xunlianying/"
+  updates:
+    label: "最近在更的文/视频"
+    # T27（12-27 老何）：屏 4 三行手动指定 —— 从 /articles/ 挑了这三篇放上来（技能的可迁移性 11-27 /
+    # 创作者的生态位 11-13 / WorkBuddy 知识库 11-10）。顺序＝显示顺序；留空则回退「非方法论最新 3 篇」。
+    slugs:
+      - "transferable-skill"
+      - "creator-niche"
+      - "workbuddy-knowledge"
+    # T22（2026-12-27 站主选 C）：本块只显示最近 3 条；{count} = 文章全量篇数（页面替换，不写死）
+    moreLabel: "全部 {count} 篇 →"
+    moreHref: "/articles/"
+    rowLinkLabel: "读 →"
+  # T25（12-27 老何）：本屏底部「看 AI 内容实验田 →」去掉（块内「全部 N 篇 →」已是入口）
+  moreLabel: ""
+  moreHref: ""
+
+# ---------- 屏 5 · 开源的其他产物 ----------
+# 文案见 docs/wheels-copy-v2.md §A.3。
+# 9 份 Skills 走 content/tools/*.md，一张知识库卡走 knowledge（不是 skill，不进 3×3）。
+# knowledge 卡指 /knowledge/（知识库页）；T25（12-27 老何）：ima 上只剩免费版对外，付费版未开通，说辞改单库、链路指知识库页。
+# ============================================================
 tools:
-  title: "先拿走，不用加微信"
-  desc: "这些是工具和边角料，不是方法。方法是卖的 —— 工具能让你少走一步，方法才让你少走一年。"
+  title: "开源的其他产物"
+  desc: "9 份 Skills 覆盖内容生产全链路：选题判断、研究、复盘、写作、商单、交付、水印、资料包、课程开发。MIT 协议，可直接取用与修改；免费版家装知识库 已上线 ima。"
   moreLabel: "全部 {count} 个工具 →"
   moreHref: "/tools/"
-  cardLinkLabel: "看它是什么 →"
+  cardLinkLabel: "看全部工具 →"
+  knowledge:
+    tag: "已上线 · ima 知识库"
+    title: "老何的家装知识库"
+    desc: "「老何的家居雷达」背后的家装知识库。免费版已上线 ima：M1–M4 共 30 条设计通识 + 尺寸速查表，直接加入就能读，持续更新。"
+    status: "已上线"
+    # T25：通栏卡左侧配一张同套 riso 插画（老何翻资料 + 书架），跟前 4 张统一
+    img: "/uploads/zhishiku-ai.jpg"
+    # T26（12-27 老何）：钩子 —— 想搭自己的知识库 → 来老何的线下训练营（两键都填才出这条链接）
+    hookLabel: "想了解自己的知识库怎么搭？来老何的线下训练营 →"
+    hookHref: "/xunlianying/"
+    linkLabel: "看知识库 →"
+    href: "/knowledge/"
 
-# ---------- 屏 4 · 作品 ----------
-works:
-  title: "我的作品"
-  desc: "不讲奖项，讲作品。"
-  moreLabel: "全部作品 →"
-  moreHref: "/works/"
-  cardLinkLabel: "看作品 →"
-
-# ---------- 屏 5 · 内容流 ----------
-feed:
-  title: "最近在写什么"
-  desc: "一条片剪完，顺手就是一篇文。所以这里更新得比你想象的勤。"
-  moreLabel: "全部内容 →"
-  moreHref: "/articles/"
-  rowLinkLabel: "读 →"
-
-# ---------- 屏 6 · 增值服务 ----------
+# ---------- 屏 6 · 我的其他交付 ----------
+# 文案见 docs/wheels-copy-v2.md §A.4。
+# 三张卡的价格形态刻意不同：定值 / 时长 / 面谈 —— 一眼看出计价方式不一样。
 services:
-  title: "想再深一点，有三条路"
-  desc: "到这里才开始收钱。上面所有的东西都是免费的。"
-  moreLabel: "三条路各卖什么 →"
+  title: "我的其他交付"
+  # T28（12-27 老何）：整句换掉 —— 原文「上面写的多数免费…要收钱的只有下面这三条路。」
+  desc:
+    - "老何还有更多付费交付，可以沟通。"
+    - "如果单纯只想交个朋友，也欢迎建联。"
+  moreLabel: "全部交付方式 →"
   moreHref: "/cooperation/"
   cards:
+    # 卡 1 · 主力卡（红边、非 ghost、黑实心按钮）
     - tag: "C 端 · 主力"
       tone: "red"
       edge: "red"
-      title: "课程"
-      summary: "AI 新媒体运营。第 0 节先看这条路值不值得走。"
+      title: "线上咨询"
+      summary: "一小时一对一。把账号的定位、选题、变现过一遍，给出一条下一步先做的事。"
       price: "¥ 99"
-      # priceUnit 为空时不渲染单位
-      priceUnit: ""
+      priceUnit: "/ 小时（首次）"
       priceMono: true
-      button: "加微信报名"
+      button: "加微信约时间"
       href: "#wechat"
       ghost: false
-    - tag: "C 端 · 补充"
+    # 卡 2 · 长期（灰、黑边、ghost 描边按钮）
+    - tag: "C 端 · 长期"
       tone: "grey"
       edge: "black"
-      title: "会员"
-      summary: "《选择》全文 ＋ 每月更新 ＋ 答疑。"
-      price: "¥ 119"
-      priceUnit: "/ 月"
-      priceMono: true
-      button: "加微信开通"
+      title: "线下跟学"
+      summary: "在我身边跟三个月起：看我怎么定选题、改稿、复盘，然后自己上手。"
+      price: "3 个月起"
+      priceUnit: ""
+      priceMono: false
+      button: "加微信问档期"
       href: "#wechat"
       ghost: true
+    # 卡 3 · 面谈（灰、虚线边、非 ghost）
     - tag: "B 端 · 企业"
       tone: "grey"
       edge: "dashed"
       title: "商务合作"
       summary: "企业内训 / 品牌内容 / 长期顾问。"
-      price: "价格面谈，不公开报价"
+      price: "根据详谈了解需求再报价"
       priceUnit: ""
       priceMono: false
-      button: "加微信聊"
+      button: "加微信聊需求"
       href: "#wechat"
       ghost: false
 
-# ---------- 屏 7 · 掏钱之前 ----------
-faq:
-  title: "掏钱之前，一般会问这五句"
-  desc: "我把最难听的那几个问题放在这里，答案也放在这里。"
-  items:
-    - q: "我零基础，能学吗？"
-      a: "能。第 0 节就是从「打开软件」开始。"
-    - q: "要花多久？"
-      a: "正式课 7 天：6 天上课，第 7 天点评结业。先上第 0 节，觉得对再往下走。"
-    - q: "怎么上课？"
-      a: "录播 + 每周一次直播答疑。直播在周二、四、五、六晚。"
-    - q: "能退吗？"
-      a: "首月可退。我宁可退你钱，也不想留一个学不动的人。"
-    - q: "怎么联系你？"
-      a: "加微信，说清你要干什么，我回得比你想象的快。"
+# ---------- 屏 7 · 金句（原屏 8；原屏 7 常见问题已撤，微信号挪到这一屏） ----------
+quote:
+  lines:
+    - "AI时代，最重要的是"
+    - "主动性、好奇心、审美、偏见、健康。"
+  # T26（12-27 老何）：「主动性…／偏见、健康。」两行做成一排，然后用红字。
+  # 断行写进 lines（第二行不再断），红字走 redLast（最后一行上朱红）。
+  redLast: true
+  signature: "—— 在碳基末日之前，最后燃烧一把。"
+  sealMark: "老何"
+  footerLine: "有事直接说，不用客套"
+  footerAside: ""
+  # T30（12-27 老何）：「关于老何 →」按钮和 /about/ 子页一起删掉 —— 两键清空，组件按空不渲染。
+  aboutLabel: ""
+  aboutHref: ""
+  # 加微信卡片（原屏 7 的微信卡挪过来；#wechat 锚点挂在这张卡上）
   wechatCard:
     id: "wechat"
-    title:
-      - "先加个微信"
-      - "把工具包拿走再说"
+    caption: "与老何建联"
     qrPlaceholder: "二维码"
     wechatIdLabel: "微信号 {id}"
     button: "复制微信号"
     buttonDone: "已复制"
-
-# ---------- 屏 8 · 金句 ----------
-quote:
-  lines:
-    - "每个小细节比别人多做 1 分，"
-    - "我的整个竞争力就比别人多 10 分。"
-  signature: "—— 这是我把一个人的公司，跑成十个部门的全部方法"
-  sealMark: "老何"
-  footerLine: "微信 <b>{id}</b>　｜　有事直接说，不用客套"
-  footerAside: "↑ 上面五句常见问题，可以回去看"
 
 # ---------- 页脚 ----------
 footer:

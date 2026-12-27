@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Article, Home } from "@/lib/content";
+import type { Article } from "@/lib/content";
 import { ScreenCap } from "@/components/home/ScreenCap";
 
 /**
@@ -18,11 +18,25 @@ function formatDate(iso: string): string {
   return iso.replace(/-/g, ".");
 }
 
+/**
+ * ⚠️ 2026-12 双轮改版后这一屏不再上首页（首页七屏里没有独立的内容流了：
+ * 3 条更新收进了屏 4 aiWheel.updates，行样式照样复用 .row）。
+ * 文件按要求保留、不删；字段用本地类型，不再挂 Home["feed"] —— home.yml
+ * 的 feed 块已经移除，再指过去会构建失败。哪天要恢复这一屏，把类型换回去即可。
+ */
+type FeedBlock = {
+  title: string;
+  desc: string;
+  moreLabel: string;
+  moreHref: string;
+  rowLinkLabel: string;
+};
+
 export function FeedScreen({
   block,
   articles,
 }: {
-  block: Home["feed"];
+  block: FeedBlock;
   articles: Array<Article & { slug: string }>;
 }) {
   return (

@@ -4,90 +4,126 @@ import { RichText } from "@/components/ui/RichText";
 import { ScreenCap } from "@/components/home/ScreenCap";
 
 /**
- * 屏 2 · OPC 架构（整屏沉一档：p2）
+ * 节点名字 / 图注：太长时用 `<br>` 手动断在语义边界上
+ * （「老何的<br>家居雷达」），不让浏览器把「家装魔方」拆成「家装魔 / 方」。
+ */
+function Lines({ text }: { text: string }) {
+  const lines = text.split("<br>");
+  return (
+    <>
+      {lines.map((line, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <br /> : null}
+          {line}
+        </Fragment>
+      ))}
+    </>
+  );
+}
+
+function NodeName({ text }: { text: string }) {
+  return (
+    <span className="wheel__name">
+      <Lines text={text} />
+    </span>
+  );
+}
+
+/**
+ * 屏 2 · 两套双轮驱动（整屏沉一档：p2，墨底）
  *
- * 结构：四组（决策 / 职能 / 业务 / 支持），每组若干行，
- * 每行左边 4 栏（常规公司要招的人）+ 右边 8 栏（我墙上这块牌子谁在干）。
+ * 2026-12-21 替换原「十块牌子」部门图：老何不要部门图了，改成两套
+ * 「自媒体 × 产品 / 跟学」的双轮驱动。
  *
- * v2 的双色语义全部由 CSS 承担，DOM 只负责一件事：标出「这一格写着老何」。
- *   左列（.cell）= 虚线框 + 浅色字 → 「常规公司要招的人，我这里空着」
- *   右列（.rc）  = 实线 + 白面 + 3px 青条 → 「机器在干」
- *   .rc--me     = 3px 竖条换成红 → 「我的名字在这一格」
+ * 每套一个环形图：
+ *   左节点 .wheel__node--media   = 自媒体（红竖条 = 老何亲手做的内容轮）
+ *   右节点 .wheel__node--product = 产品 / 跟学（纸白竖条）
+ *   圆环顺时针：上弧 导流 →，下弧 ← 选题来源 · 营收
+ *   箭头与圆环画在 SVG 里（viewBox 560×360，圆心 280,180，半径 132），
+ *   节点用 HTML 绝对定位在圆环左右两个切点上（百分比定位，窄屏等比缩）。
  *
- * 判「我的名字」为什么不靠 variant：
- *   旧字段 variant: "biz" | "hr" 是按业务线分的（业务组六格全是 biz），
- *   跟「谁在干」没有关系。用它上色等于把「业务部」染红，语义是错的。
- *   现在读 cell.me（home.yml 里只加这一个布尔，文案一个字没动）。
+ * 为什么节点不用 SVG <text>：名字长短不一（「老何家装魔方」6 字 vs
+ * 「老何的AI内容实验田」9 字），SVG 文字不会自己折行；HTML 节点交给
+ * 浏览器排版，字号用容器查询单位 cqw 跟着整图缩放。
  *
- * 两个坑已经绕开：
- * 1. 状态条不改 border-width，用 inset 阴影叠 —— 否则同组内文左缘会抖 1px
- * 2. 左栏用 flex + 每格 flex:1，不写死宽度 —— 「决策」那一组只有一格，要自己占满
+ * 状态如实：两套都还在打造中，卡右上角挂 status 标签（content 里的 status），
+ * 不画成已经跑通。
+ *
+ * T15（2026-12-24 站主）：屏 2 底部的「看全部作品 →」按钮（.more）撤掉，
+ * 对应 /works/ 列表页也撤（middleware 301 到家装双轮页）；本屏只到金句为止。
  */
 export function ArchScreen({ arch }: { arch: Home["arch"] }) {
   return (
     <section className="screen screen--arch" id={arch.id}>
       <div className="wrap">
-        {/* 这屏是墨底：左列虚线格表示「常规公司要招的人，我这儿空着」，
-            右列实心块表示「这块牌子后面是谁在干」。对比靠面的虚实，不靠颜色。 */}
         <ScreenCap
           title={arch.title}
           desc={arch.desc}
-          en={"ORG CHART\n10 DEPTS / 1 PERSON"}
+          en={"FLYWHEEL\nMEDIA × PRODUCT"}
         />
 
-        {arch.groups.map((group) => (
-          <div className="sect" key={group.label}>
-            <div className="sect__label">{group.label}</div>
+        <div className="wheels rv">
+          {arch.wheels.map((wheel) => (
+            <article className="wheel" key={wheel.no}>
+              <header className="wheel__head">
+                <span className="wheel__no">{wheel.no}</span>
+                <div className="wheel__id">
+                  <h3 className="wheel__title">{wheel.title}</h3>
+                  <span className="wheel__en" aria-hidden="true">
+                    {wheel.en}
+                  </span>
+                </div>
+                <span className="wheel__status">{arch.status}</span>
+              </header>
 
-            {group.rows.map((row, rowIndex) => (
-              <div className="split" key={`${group.label}-${rowIndex}`}>
-                <div className="split__left">
-                  {row.left.map((cell) => (
-                    <div
-                      className={`cell${cell.strong ? " cell--strong" : ""}`}
-                      key={cell.name}
-                    >
-                      <div className="cell__name">{cell.name}</div>
-                    </div>
-                  ))}
+              <div className="wheel__stage">
+                {/* 圆环 + 两个顺时针箭头。箭头坐标按圆心 (280,180)、半径 132
+                    在 ±45° 处的切线方向算好写死，改半径要一起重算。
+                    T22-B：箭头 + 一段朱红弧光包进 .wheel__spin，滚动时整组绕圆心顺时针转
+                    （CSS 滚动驱动，见 swiss.css .wheel__spin；HTML 节点在 SVG 外、正立不动）。 */}
+                <svg
+                  className="wheel__ring"
+                  viewBox="0 0 560 360"
+                  aria-hidden="true"
+                  focusable="false"
+                >
+                  <circle className="wheel__circle" cx="280" cy="180" r="132" />
+                  <g className="wheel__spin">
+                    <path className="wheel__arrow" d="M379.7 93 L376.5 79.2 L365.9 89.8 Z" />
+                    <path className="wheel__arrow" d="M180.3 267 L183.5 280.8 L194.1 270.2 Z" />
+                    <path className="wheel__arc" d="M152.5 145.8 A132 132 0 0 1 280 48" />
+                  </g>
+                </svg>
+
+                <div className="wheel__node wheel__node--media">
+                  <span className="wheel__kind">{wheel.media.kind}</span>
+                  <NodeName text={wheel.media.name} />
                 </div>
 
-                <div className="split__right">
-                  {row.right.map((cell) => (
-                    <div className={`rc${cell.me ? " rc--me" : ""}`} key={cell.name}>
-                      <div className="rc__name">{cell.name}</div>
-                      <div className="rc__who">
-                        <RichText text={cell.who} />
-                      </div>
-                    </div>
-                  ))}
+                <div className="wheel__node wheel__node--product">
+                  <span className="wheel__kind">{wheel.product.kind}</span>
+                  <NodeName text={wheel.product.name} />
                 </div>
+
+                <span className="wheel__flow wheel__flow--top">{wheel.forward}</span>
+                <span className="wheel__flow wheel__flow--bottom">{wheel.backward}</span>
               </div>
-            ))}
-          </div>
-        ))}
 
-        <div className="staff">
-          <div className="staff__head">
-            <div className="staff__title">{arch.staff.title}</div>
-            <div className="staff__note">{arch.staff.note}</div>
-          </div>
-          <div className="staff__body">
-            {arch.staff.columns.map((column) => (
-              <div className="staff__col" key={column.key}>
-                <div className="staff__key">{column.key}</div>
-                <div className="staff__members">
-                  {column.members.map((member, index) => (
-                    <Fragment key={member}>
-                      {index > 0 ? <br /> : null}
-                      {member}
-                    </Fragment>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
+              <p className="wheel__caption">
+                <Lines text={wheel.caption} />
+              </p>
+            </article>
+          ))}
         </div>
+
+        <div className="wheel-quote rv">
+          <p className="wheel-quote__text">
+            <RichText text={arch.quote} />
+          </p>
+        </div>
+
+        {/* T15：屏 2 底部「看全部作品 →」（.more）与 /works/ 列表页按站主 12-24 指示撤掉；
+            作品只留「账号体系」一条，入口只在家装双轮子页 /laohe-jiaju/ 的 works 区 */}
       </div>
     </section>
   );

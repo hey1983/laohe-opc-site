@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Home, Work } from "@/lib/content";
+import type { Work } from "@/lib/content";
 import { ScreenCap } from "@/components/home/ScreenCap";
 
 /**
@@ -26,11 +26,25 @@ function splitMetric(metric: string): { value: string; unit: string } {
   return { value: match[1], unit: match[2] };
 }
 
+/**
+ * ⚠️ 2026-12 双轮改版后这一屏不再上首页（原屏 4「我的双轮」已撤，
+ * 作品靠两个双轮子页的 works 区承接，导航里仍留 /works/ 入口）。
+ * 文件按要求保留、不删；字段改成本地类型，不再挂 Home["works"] ——
+ * home.yml 的 works 块已经移除，再指过去会构建失败。
+ */
+type WorksBlock = {
+  title: string;
+  desc: string;
+  moreLabel: string;
+  moreHref: string;
+  cardLinkLabel: string;
+};
+
 export function WorksScreen({
   block,
   works,
 }: {
-  block: Home["works"];
+  block: WorksBlock;
   works: Array<Work & { slug: string }>;
 }) {
   return (

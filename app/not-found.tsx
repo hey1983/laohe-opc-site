@@ -2,7 +2,7 @@ import Link from "next/link";
 
 /**
  * 404：像「缺页」，不像「错误弹窗」。
- * 不做超大字号、不自动跳转、不倒计时；给三条站内去处。
+ * 不做超大字号、不自动跳转、不倒计时；给两条站内去处（T15：/works/ 撤，去掉「作品」）。
  */
 export default function NotFound() {
   return (
@@ -12,9 +12,6 @@ export default function NotFound() {
       <div className="plain__rule">
         <Link href="/" className="tlink">
           首页
-        </Link>
-        <Link href="/works/" className="tlink">
-          作品
         </Link>
         <Link href="/articles/" className="tlink">
           文章

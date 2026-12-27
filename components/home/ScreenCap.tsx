@@ -25,7 +25,7 @@ export function ScreenCap({
   const lines = Array.isArray(desc) ? desc : [desc];
 
   return (
-    <div className={`cap${big ? " cap--big" : ""}`}>
+    <div className={`cap rv${big ? " cap--big" : ""}`}>
       <div className="cap__txt">
         {/*
           标题原样输出，不做拆分。
