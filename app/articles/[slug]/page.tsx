@@ -47,6 +47,7 @@ export default async function ArticleDetailPage({
         { label: "分类", value: article.category },
       ]}
       cover={article.cover}
+      source="原文首发于微信公众号【源记物语】"
       body={article.body}
     />
   );

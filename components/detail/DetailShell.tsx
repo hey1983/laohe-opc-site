@@ -22,6 +22,7 @@ export function DetailShell({
   title,
   summary,
   meta,
+  source,
   cover,
   videoFile,
   videoUrl,
@@ -35,6 +36,8 @@ export function DetailShell({
   title: string;
   summary?: string;
   meta?: Array<{ label: string; value: string }>;
+  /** 页头底部的来源声明（T44：文章页统一写「原文首发于微信公众号【源记物语】」，其他详情页不传就不渲染） */
+  source?: string;
   cover?: string;
   videoFile?: string;
   videoUrl?: string;
@@ -58,7 +61,7 @@ export function DetailShell({
           {summary ? <p className="detail__lead">{summary}</p> : null}
 
           {meta && meta.length ? (
-            <dl className="detail__meta">
+            <dl className={source ? "detail__meta detail__meta--has-source" : "detail__meta"}>
               {meta.map((item) => (
                 <div key={item.label} className="detail__meta-row">
                   <dt>{item.label}</dt>
@@ -67,6 +70,8 @@ export function DetailShell({
               ))}
             </dl>
           ) : null}
+
+          {source ? <p className="detail__source">{source}</p> : null}
         </div>
       </header>
 

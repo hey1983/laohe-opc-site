@@ -1305,6 +1305,18 @@
   line-height: 1.6;
   color: var(--k1);
 }
+/* T44（12-30 老何）：文章页页头底部加一行来源声明「原文首发于微信公众号【源记物语】」。
+   紧贴日期/分类那两行表格下面（表格底距收到 14px），与整页顶线同宽，暗场里用 --k3。 */
+.detail__meta--has-source {
+  margin-bottom: 14px;
+}
+.detail__source {
+  margin: 0 0 40px;
+  font-size: 13px;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  color: var(--k3);
+}
 
 .detail__cover {
   margin: 0 0 40px;
